@@ -1,0 +1,175 @@
+# =============================================================================
+#  RÈGLES DE L'AGENT EXPLICATIF  (une règle = un bloc [[regle]])
+# =============================================================================
+#  Ce fichier est la SEULE source des règles. Il est lu :
+#    1. par le moteur Python       -> src/explainer/rules.py      (exécution)
+#    2. par le générateur OWL      -> src/explainer/ontology_extension.py
+#       (chaque règle devient un individu de la classe ExplanationRule
+#        et, quand c'est possible, une règle SWRL visible dans Protégé).
+#
+#  Champs d'une règle :
+#    id          identifiant unique, sans espace (ex. "R01_CHOC_MARCHE")
+#    nom         titre court lisible
+#    famille     "marche"     -> cause partagée avec tout le marché
+#                "specifique" -> cause propre à Apple
+#                "contexte"   -> facteur aggravant (ne reçoit pas de %)
+#    priorite    1 = la plus importante ; sert à ordonner les causes d'une même famille.
+#                Les règles d'événement passent avant les constats chiffrés : l'événement
+#                est la cause, la baisse du marché en est la manifestation.
+#    logique     "ET" (toutes les conditions) ou "OU" (au moins une)
+#    conditions  liste de { fait = "...", op = "...", seuil = ... }
+#                 - fait : un nom de la liste FAITS (voir src/explainer/facts.py)
+#                 - op   : "<", "<=", ">", ">=", "==", "contient"
+#                 - "contient" sert pour la liste des catégories d'événements
+#    phrase      modèle de phrase ; {nom_du_fait} est remplacé par sa valeur
+#                formatée (ex. {rendement_marche} -> "-4,9 %"),
+#                {evenements} par les titres des événements trouvés.
+#    justification  pourquoi cette règle a du sens en finance (pour l'oral)
+#
+#  Pour AJOUTER une règle : copiez un bloc, changez l'id, relancez
+#  `python -m src.explainer.agent --date 2025-04-03` et `pytest`.
+#  Le guide docs/Guide_Agent_Explicatif.md détaille la démarche.
+# =============================================================================
+
+[[regle]]
+id = "R01_CHOC_MARCHE"
+nom = "Choc de marché général"
+famille = "marche"
+priorite = 5
+logique = "ET"
+conditions = [ { fait = "rendement_marche", op = "<=", seuil = -0.02 } ]
+phrase = "Tout le marché a chuté le même jour (S&P 500 : {rendement_marche}) : la baisse d'Apple s'inscrit dans un mouvement général."
+justification = "Une action suit en grande partie son marché (bêta). Une baisse du S&P 500 de plus de 2 % en une séance est un choc rare (environ 5 % des séances)."
+
+[[regle]]
+id = "R02_PEUR_VIX"
+nom = "Montée brutale de la peur (VIX)"
+famille = "marche"
+priorite = 6
+logique = "ET"
+conditions = [ { fait = "variation_vix", op = ">=", seuil = 0.20 } ]
+phrase = "L'indice de la peur VIX a bondi de {variation_vix} (niveau {niveau_vix} points) : les investisseurs ont vendu les actifs risqués."
+justification = "Le VIX mesure la volatilité attendue du S&P 500. Une hausse de plus de 20 % en un jour signale une aversion au risque soudaine."
+
+[[regle]]
+id = "R03_CONTAGION_TECH"
+nom = "Baisse des pairs technologiques"
+famille = "marche"
+priorite = 7
+logique = "ET"
+conditions = [ { fait = "rendement_pairs", op = "<=", seuil = -0.03 } ]
+phrase = "Les pairs du secteur ont aussi reculé (moyenne Microsoft et NVIDIA : {rendement_pairs}) : la pression vient du secteur technologique."
+justification = "Relation CO_MOVES_WITH du graphe : si les entreprises comparables baissent autant, la cause est sectorielle plutôt que propre à Apple."
+
+[[regle]]
+id = "R04_RESULTATS"
+nom = "Publication de résultats trimestriels"
+famille = "specifique"
+priorite = 1
+logique = "ET"
+conditions = [ { fait = "categories_evenements", op = "contient", seuil = "RESULTATS" } ]
+phrase = "Apple venait de publier ses résultats : {evenements}."
+justification = "Les résultats (et surtout les prévisions données par la direction) sont la principale source d'information nouvelle sur une entreprise."
+
+[[regle]]
+id = "R05_ACTUALITE_APPLE"
+nom = "Actualité propre à Apple"
+famille = "specifique"
+priorite = 2
+logique = "ET"
+conditions = [ { fait = "categories_evenements", op = "contient", seuil = "ACTUALITE_APPLE" } ]
+phrase = "Une actualité propre à Apple a été publiée : {evenements}."
+justification = "Une nouvelle qui ne concerne qu'Apple (justice, produit, prix, analyste) explique la part de la baisse que le marché n'explique pas."
+
+[[regle]]
+id = "R06_POLITIQUE_COMMERCIALE"
+nom = "Annonce de politique commerciale"
+famille = "marche"
+priorite = 1
+logique = "ET"
+conditions = [ { fait = "categories_evenements", op = "contient", seuil = "POLITIQUE_COMMERCIALE" } ]
+phrase = "Une annonce de politique commerciale a touché les marchés : {evenements}."
+justification = "Apple fabrique surtout en Asie : les droits de douane menacent directement ses coûts, en plus de faire baisser tout le marché."
+
+[[regle]]
+id = "R07_BANQUE_CENTRALE"
+nom = "Décision de la banque centrale (Fed)"
+famille = "marche"
+priorite = 3
+logique = "ET"
+conditions = [ { fait = "categories_evenements", op = "contient", seuil = "FED" } ]
+phrase = "La Réserve fédérale américaine annonçait sa décision ce jour-là : {evenements}."
+justification = "Les taux d'intérêt changent la valeur actuelle des bénéfices futurs : les actions de croissance comme Apple y sont sensibles."
+
+[[regle]]
+id = "R08_DONNEE_MACRO"
+nom = "Statistique macroéconomique défavorable"
+famille = "marche"
+priorite = 4
+logique = "ET"
+conditions = [ { fait = "categories_evenements", op = "contient", seuil = "DONNEE_MACRO" } ]
+phrase = "Une statistique économique a surpris le marché : {evenements}."
+justification = "Une inflation plus forte que prévu fait anticiper des hausses de taux, donc une baisse des actions."
+
+[[regle]]
+id = "R14_CHOC_MONDIAL"
+nom = "Choc sur les marchés mondiaux"
+famille = "marche"
+priorite = 2
+logique = "ET"
+conditions = [ { fait = "categories_evenements", op = "contient", seuil = "CHOC_MONDIAL" } ]
+phrase = "Un choc touchait les marchés du monde entier : {evenements}."
+justification = "Lors d'une panique mondiale, les investisseurs vendent d'abord les actions les plus liquides, dont Apple."
+
+[[regle]]
+id = "R09_BAISSE_SPECIFIQUE"
+nom = "Baisse propre à Apple"
+famille = "specifique"
+priorite = 3
+logique = "ET"
+conditions = [
+  { fait = "part_specifique", op = "<=", seuil = -0.02 },
+  { fait = "rendement_marche", op = ">", seuil = -0.01 },
+]
+phrase = "Le marché a peu bougé ({rendement_marche}) : la plus grande partie de la baisse ({part_specifique}) est propre à Apple."
+justification = "Si le marché est stable mais qu'Apple chute, la cause est à chercher du côté de l'entreprise (nouvelle, résultats, analyste)."
+
+[[regle]]
+id = "R10_SURACHAT_VEILLE"
+nom = "Correction après un excès d'achat"
+famille = "contexte"
+priorite = 1
+logique = "ET"
+conditions = [ { fait = "rsi_veille", op = ">=", seuil = 70 } ]
+phrase = "La veille, l'action était en zone de surachat (RSI à {rsi_veille}) : une partie de la baisse peut être une correction."
+justification = "Un RSI supérieur à 70 indique une hausse rapide et prolongée ; les prises de bénéfices deviennent plus probables."
+
+[[regle]]
+id = "R11_VOLATILITE_DEJA_ELEVEE"
+nom = "Marché déjà agité"
+famille = "contexte"
+priorite = 2
+logique = "ET"
+conditions = [ { fait = "volatilite_veille", op = ">=", seuil = 0.023 } ]
+phrase = "La volatilité était déjà élevée la veille ({volatilite_veille} par jour, au-dessus du 90e centile) : le marché était fragile."
+justification = "Les fortes variations arrivent par grappes (effet de mémoire de la volatilité) : un marché agité la veille l'est souvent le lendemain."
+
+[[regle]]
+id = "R12_SERIE_BAISSES"
+nom = "Série de baisses consécutives"
+famille = "contexte"
+priorite = 3
+logique = "ET"
+conditions = [ { fait = "serie_baisses_avant", op = ">=", seuil = 3 } ]
+phrase = "La chute prolonge une série de {serie_baisses_avant} séances de baisse d'affilée (chemin NEXT_SESSION du graphe)."
+justification = "Une série de baisses traduit une dynamique vendeuse (momentum) que la séance prolonge."
+
+[[regle]]
+id = "R13_VOLUME_PANIQUE"
+nom = "Volume anormalement élevé"
+famille = "contexte"
+priorite = 4
+logique = "ET"
+conditions = [ { fait = "volume_relatif", op = ">=", seuil = 1.5 } ]
+phrase = "Le volume échangé a atteint {volume_relatif} fois sa moyenne sur 20 séances : beaucoup de vendeurs pressés."
+justification = "Un volume très supérieur à la normale indique que la baisse repose sur une vraie vague de ventes, pas sur quelques ordres isolés."

@@ -1,0 +1,60 @@
+@prefix fin: <http://www.semanticweb.org/financial-cognitive-system/ontology#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+fin:CompanyShape a sh:NodeShape ;
+    sh:property [ sh:class fin:Market ;
+            sh:minCount 1 ;
+            sh:path fin:LISTED_ON ],
+        [ sh:datatype xsd:string ;
+            sh:minCount 1 ;
+            sh:path fin:ticker ],
+        [ sh:class fin:Sector ;
+            sh:minCount 1 ;
+            sh:path fin:BELONGS_TO ],
+        [ sh:datatype xsd:string ;
+            sh:minCount 1 ;
+            sh:path fin:companyName ] ;
+    sh:targetClass fin:Company .
+
+fin:PredictionShape a sh:NodeShape ;
+    sh:property [ sh:datatype xsd:double ;
+            sh:minCount 1 ;
+            sh:path fin:predictedReturn ],
+        [ sh:class fin:PredictionModel ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path fin:GENERATED_BY ],
+        [ sh:datatype xsd:string ;
+            sh:minCount 1 ;
+            sh:path fin:split ],
+        [ sh:datatype xsd:string ;
+            sh:minCount 1 ;
+            sh:path fin:predictionId ] ;
+    sh:targetClass fin:Prediction .
+
+fin:TradingSessionShape a sh:NodeShape ;
+    sh:property [ sh:datatype xsd:double ;
+            sh:minCount 1 ;
+            sh:minExclusive 0e+00 ;
+            sh:path fin:close ],
+        [ sh:datatype xsd:string ;
+            sh:minCount 1 ;
+            sh:path fin:sessionId ],
+        [ sh:datatype xsd:double ;
+            sh:maxInclusive 1e+02 ;
+            sh:minCount 1 ;
+            sh:minInclusive 0e+00 ;
+            sh:path fin:rsi14 ],
+        [ sh:datatype xsd:date ;
+            sh:minCount 1 ;
+            sh:path fin:date ],
+        [ sh:datatype xsd:double ;
+            sh:minCount 1 ;
+            sh:minInclusive 0e+00 ;
+            sh:path fin:volatility20 ],
+        [ sh:datatype xsd:long ;
+            sh:minCount 1 ;
+            sh:path fin:volume ] ;
+    sh:targetClass fin:TradingSession .
+

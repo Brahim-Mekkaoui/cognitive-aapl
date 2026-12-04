@@ -1,0 +1,102 @@
+{
+  "triples_count": 2649,
+  "shacl_conforms": true,
+  "shacl_report_text": "Validation Report\nConforms: True",
+  "axioms_audit": {
+    "disjoint_violations": [],
+    "next_session_self_loops": [],
+    "next_session_symmetry_violations": [],
+    "next_session_functional_violations": [],
+    "axioms_consistent": true
+  },
+  "owl_neo4j_property_mapping": [
+    {
+      "owl_property": "sessionId",
+      "neo4j_label": "TradingSession",
+      "neo4j_property": "sessionId",
+      "type": "xsd:string"
+    },
+    {
+      "owl_property": "rsi14",
+      "neo4j_label": "TradingSession",
+      "neo4j_property": "RSI",
+      "type": "xsd:double"
+    },
+    {
+      "owl_property": "volatility20",
+      "neo4j_label": "TradingSession",
+      "neo4j_property": "volatility",
+      "type": "xsd:double"
+    },
+    {
+      "owl_property": "highLowRange",
+      "neo4j_label": "TradingSession",
+      "neo4j_property": "highLowRange",
+      "type": "xsd:double"
+    },
+    {
+      "owl_property": "closeSma20Ratio",
+      "neo4j_label": "TradingSession",
+      "neo4j_property": "closeSma20Ratio",
+      "type": "xsd:double"
+    },
+    {
+      "owl_property": "garmanKlassVol",
+      "neo4j_label": "TradingSession",
+      "neo4j_property": "garmanKlassVol",
+      "type": "xsd:double"
+    },
+    {
+      "owl_property": "relativeVolume",
+      "neo4j_label": "TradingSession",
+      "neo4j_property": "relativeVolume",
+      "type": "xsd:double"
+    },
+    {
+      "owl_property": "predictionId",
+      "neo4j_label": "Prediction",
+      "neo4j_property": "predictionId",
+      "type": "xsd:string"
+    },
+    {
+      "owl_property": "actualReturn",
+      "neo4j_label": "Prediction",
+      "neo4j_property": "actualReturn",
+      "type": "xsd:double"
+    },
+    {
+      "owl_property": "split",
+      "neo4j_label": "Prediction",
+      "neo4j_property": "split",
+      "type": "xsd:string"
+    },
+    {
+      "owl_property": "isSelected",
+      "neo4j_label": "PredictionModel",
+      "neo4j_property": "isSelected",
+      "type": "xsd:boolean"
+    }
+  ],
+  "explainer_layer_v5": {
+    "regles": 14,
+    "swrl_traduites": [
+      "R01_CHOC_MARCHE",
+      "R02_PEUR_VIX",
+      "R04_RESULTATS",
+      "R05_ACTUALITE_APPLE",
+      "R06_POLITIQUE_COMMERCIALE",
+      "R07_BANQUE_CENTRALE",
+      "R08_DONNEE_MACRO",
+      "R14_CHOC_MONDIAL",
+      "R09_BAISSE_SPECIFIQUE",
+      "R10_SURACHAT_VEILLE",
+      "R11_VOLATILITE_DEJA_ELEVEE",
+      "R13_VOLUME_PANIQUE"
+    ],
+    "swrl_non_traduites": [
+      "R03_CONTAGION_TECH",
+      "R12_SERIE_BAISSES"
+    ],
+    "evenements": 86
+  }
+}

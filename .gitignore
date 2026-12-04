@@ -1,0 +1,29 @@
+# Environnements virtuels et caches Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Secrets et configuration locale (ne JAMAIS commiter de mots de passe)
+.env
+.env.local
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Données et artefacts de modèles (régénérables)
+data/
+models/
+*.pkl
+*.h5
+*.pt
+*.pth
+*.joblib
