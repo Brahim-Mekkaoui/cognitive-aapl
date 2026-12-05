@@ -84,7 +84,9 @@ projet-ml/
 │   ├── model_artifacts_metadata.json  # Versions Python/libs & empreintes SHA-256 des modèles
 │   ├── modeling_summary.json          # Métriques complètes, DM tests, CI 95%, WF, SHAP, backtest
 │   ├── predictions_history.csv        # Prédictions datées (Validation + Test, rendement & vol)
-│   ├── monte_carlo_*.json / *.csv     # Backtest VaR/ES, bootstrap, intervalles, stress tests
+│   ├── exogenous_comparison.json      # Apport des variables exogènes (walk-forward)
+│   ├── monte_carlo.json               # Backtest VaR/ES, bootstrap, intervalles, stress tests
+│   ├── monte_carlo_var_backtest.csv   # VaR/ES quotidiennes de chaque méthode (450 séances)
 │   └── explanations.json              # Explications des 65 chutes (texte + trace)
 ├── ontology/
 │   ├── financial_ontology.owl         # Ontologie OWL 2 alignée FIBO (2 649 triplets RDF)
@@ -116,9 +118,8 @@ projet-ml/
 ├── docs/
 │   ├── Rapport_Final.md               # Rapport complet (12 sections, figures et captures)
 │   ├── Guide_Agent_Explicatif.md      # Guide pas à pas de l'agent (comprendre, contribuer)
-│   ├── Captures_Protege_Etapes.md     # Étapes exactes pour les captures Protégé
-│   ├── figures/ et captures/          # Figures du rapport, captures Neo4j et Streamlit
-│   └── Presentation_Orale.md          # Notes de soutenance
+│   ├── Monte_Carlo.md                 # Méthodes de Monte Carlo : VaR/ES, block bootstrap, stress tests
+│   └── figures/ et captures/          # Figures du rapport, captures Neo4j et Streamlit
 ├── docker-compose.yml                 # Stack reproductible Neo4j 5.26 + Streamlit
 ├── Dockerfile                         # Image applicative Python 3.11
 ├── .env.example                       # Modèle de configuration Neo4j (sans secret)

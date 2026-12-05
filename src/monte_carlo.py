@@ -1,7 +1,7 @@
-"""Version 4 : méthodes de Monte Carlo appliquées au risque d'Apple (AAPL).
+"""Méthodes de Monte Carlo appliquées au risque d'Apple (AAPL).
 
 Quatre briques, toutes calculées hors échantillon (walk-forward expansif, réentraînement toutes les
-21 séances, départ à 70 % des données : les mêmes 450 séances que l'évaluation v3) :
+21 séances, départ à 70 % des données : les mêmes 450 séances que l'évaluation des variables exogènes) :
 
 1. VaR / ES par simulation de Monte Carlo à partir de la volatilité prédite par Ridge_Vol
    (loi normale et loi de Student), avec backtest réglementaire (Kupiec, Christoffersen, Acerbi-Székely)
@@ -14,7 +14,7 @@ Quatre briques, toutes calculées hors échantillon (walk-forward expansif, rée
 Aucune information future n'est utilisée : la calibration (échelle, degrés de liberté) est estimée
 à chaque réentraînement sur la seule fenêtre d'entraînement.
 
-Usage : python -m src.monte_carlo  ->  models/monte_carlo_v4.json, models/monte_carlo_var_backtest.csv,
+Usage : python -m src.monte_carlo  ->  models/monte_carlo.json, models/monte_carlo_var_backtest.csv,
         docs/figures/*.png
 """
 
@@ -34,8 +34,8 @@ from sklearn.preprocessing import StandardScaler
 from src.data_preparation import EXOGENOUS_FEATURE_COLUMNS, STATIONARY_FEATURE_COLUMNS
 from src.modeling import TARGET_ABS_COLUMN, TARGET_COLUMN, build_supervised_dataset
 
-V3_FEATURES = list(STATIONARY_FEATURE_COLUMNS)
-V2_FEATURES = [c for c in V3_FEATURES if c not in EXOGENOUS_FEATURE_COLUMNS]
+FEATURES_EXO = list(STATIONARY_FEATURE_COLUMNS)
+FEATURES_BASE = [c for c in FEATURES_EXO if c not in EXOGENOUS_FEATURE_COLUMNS]
 
 MIN_TRAIN_PCT = 0.70
 STEP = 21
@@ -130,7 +130,7 @@ def pinball_loss(returns: np.ndarray, var: np.ndarray, alpha: float) -> float:
 def walk_forward_with_calibration(df: pd.DataFrame) -> pd.DataFrame:
     n = len(df)
     t = int(n * MIN_TRAIN_PCT)
-    x3, x2 = df[V3_FEATURES].to_numpy(float), df[V2_FEATURES].to_numpy(float)
+    x3, x2 = df[FEATURES_EXO].to_numpy(float), df[FEATURES_BASE].to_numpy(float)
     y_abs, y_ret = df[TARGET_ABS_COLUMN].to_numpy(float), df[TARGET_COLUMN].to_numpy(float)
     rows = []
     while t < n:
@@ -149,7 +149,7 @@ def walk_forward_with_calibration(df: pd.DataFrame) -> pd.DataFrame:
             rows.append({
                 "Date": df["Date"].iloc[i], "Target_Date": df["Target_Date"].iloc[i],
                 "Actual_Return": y_ret[i], "Actual_Abs_Return": y_abs[i],
-                "Ridge_v3": p3[k], "Ridge_v2": p2[k], "Hist_Mean": base_level,
+                "Ridge_Exo": p3[k], "Ridge_Base": p2[k], "Hist_Mean": base_level,
                 "refit_start": t,
                 **{f"cal_{k_}": v for k_, v in calib.items()},
                 **{f"calbase_{k_}": v for k_, v in calib_base.items()},
@@ -192,8 +192,8 @@ def monte_carlo_var_backtest(wf: pd.DataFrame, garch: np.ndarray | None, levels=
     rec = {lvl: {} for lvl in levels}
     series: dict[str, np.ndarray] = {}
     models = {
-        "Ridge_MC_Normal": ("Ridge_v3", "cal_", "normal"),
-        "Ridge_MC_Student": ("Ridge_v3", "cal_", "student"),
+        "Ridge_MC_Normal": ("Ridge_Exo", "cal_", "normal"),
+        "Ridge_MC_Student": ("Ridge_Exo", "cal_", "student"),
         "VolConstante_MC_Normal": ("Hist_Mean", "calbase_", "normal"),
         "VolConstante_MC_Student": ("Hist_Mean", "calbase_", "student"),
     }
@@ -255,7 +255,7 @@ def z2_monte_carlo_pvalue(wf: pd.DataFrame, n_rep: int = 2000) -> dict:
     """p-value du test ES d'Acerbi-Székely par simulation : on regénère 2000 historiques sous H0 (modèle vrai)."""
     rng = np.random.default_rng(SEED + 1)
     out = {}
-    for name, col, pref in [("Ridge_MC_Student", "Ridge_v3", "cal_"), ("VolConstante_MC_Student", "Hist_Mean", "calbase_")]:
+    for name, col, pref in [("Ridge_MC_Student", "Ridge_Exo", "cal_"), ("VolConstante_MC_Student", "Hist_Mean", "calbase_")]:
         scale = wf[col].to_numpy() * wf[f"{pref}s_t"].to_numpy()
         nu = wf[f"{pref}nu"].to_numpy()
         mu = wf[f"{pref}mu"].to_numpy()
@@ -283,13 +283,13 @@ def simulate_price_paths(df: pd.DataFrame, wf: pd.DataFrame, horizon: int = 10, 
     Innovations de Student (ν calibré) ; prix : P_{t+h} = P_t · Π (1 + r).
     """
     rng = np.random.default_rng(SEED + 2)
-    x3 = df[V3_FEATURES].to_numpy(float)
+    x3 = df[FEATURES_EXO].to_numpy(float)
     model = ridge_factory().fit(x3, df[TARGET_ABS_COLUMN].to_numpy(float))
     pred_all = np.maximum(model.predict(x3), VOL_FLOOR)
     calib = fit_calibration(df[TARGET_COLUMN].to_numpy(float), pred_all)
 
     last_features = _last_feature_row(df)
-    p_next = float(max(model.predict(last_features[V3_FEATURES].to_numpy(float))[0], VOL_FLOOR))
+    p_next = float(max(model.predict(last_features[FEATURES_EXO].to_numpy(float))[0], VOL_FLOOR))
     phi = float(np.corrcoef(pred_all[1:], pred_all[:-1])[0, 1])
     sig_bar = float(np.mean(pred_all))
     h = np.arange(horizon)
@@ -408,9 +408,9 @@ def var_bootstrap_comparison(var_df: pd.DataFrame) -> dict:
 def run_bootstrap_suite(wf: pd.DataFrame, pred_hist: pd.DataFrame | None) -> dict:
     y = wf["Actual_Abs_Return"].to_numpy()
     comparisons = {
-        "Ridge_v3_vs_MoyenneHistorique": (wf["Ridge_v3"].to_numpy(), wf["Hist_Mean"].to_numpy()),
-        "Ridge_v2_vs_MoyenneHistorique": (wf["Ridge_v2"].to_numpy(), wf["Hist_Mean"].to_numpy()),
-        "Ridge_v3_vs_Ridge_v2": (wf["Ridge_v3"].to_numpy(), wf["Ridge_v2"].to_numpy()),
+        "Ridge_Exo_vs_MoyenneHistorique": (wf["Ridge_Exo"].to_numpy(), wf["Hist_Mean"].to_numpy()),
+        "Ridge_Base_vs_MoyenneHistorique": (wf["Ridge_Base"].to_numpy(), wf["Hist_Mean"].to_numpy()),
+        "Ridge_Exo_vs_Ridge_Base": (wf["Ridge_Exo"].to_numpy(), wf["Ridge_Base"].to_numpy()),
     }
     out: dict = {"walk_forward_450_seances": {}}
     for name, (pm, pb) in comparisons.items():
@@ -418,7 +418,7 @@ def run_bootstrap_suite(wf: pd.DataFrame, pred_hist: pd.DataFrame | None) -> dic
             block_bootstrap_test(y, pm, pb, block=b, kind=k) for k in ("circulaire", "stationnaire") for b in (5, 10, 21)
         ]
     # robustesse : quelle part du gain vient de quelques journées extrêmes ?
-    d = (y - wf["Ridge_v3"].to_numpy()) ** 2 - (y - wf["Hist_Mean"].to_numpy()) ** 2
+    d = (y - wf["Ridge_Exo"].to_numpy()) ** 2 - (y - wf["Hist_Mean"].to_numpy()) ** 2
     order = np.argsort(d)
     keep = np.ones(len(d), dtype=bool)
     keep[order[:3]] = False
@@ -426,7 +426,7 @@ def run_bootstrap_suite(wf: pd.DataFrame, pred_hist: pd.DataFrame | None) -> dic
         "part_du_gain_due_aux_6_meilleures_seances_pct": float(d[order[:6]].sum() / d.sum() * 100),
         "seances": wf["Target_Date"].iloc[order[:6]].tolist(),
         "test_sans_les_3_seances_extremes": block_bootstrap_test(
-            y[keep], wf["Ridge_v3"].to_numpy()[keep], wf["Hist_Mean"].to_numpy()[keep], block=10),
+            y[keep], wf["Ridge_Exo"].to_numpy()[keep], wf["Hist_Mean"].to_numpy()[keep], block=10),
     }
     if pred_hist is not None:
         test = pred_hist[pred_hist["Split"] == "test"]
@@ -452,7 +452,7 @@ def residual_bootstrap_intervals(df: pd.DataFrame, levels=(0.80, 0.90)) -> dict:
     Couverture évaluée hors échantillon en walk-forward.
     """
     n = len(df)
-    x3 = df[V3_FEATURES].to_numpy(float)
+    x3 = df[FEATURES_EXO].to_numpy(float)
     y = df[TARGET_ABS_COLUMN].to_numpy(float)
     t = int(n * MIN_TRAIN_PCT)
     lo = {lv: [] for lv in levels}
@@ -484,9 +484,9 @@ def parameter_uncertainty_next_day(df: pd.DataFrame, n_boot: int = 500, block: i
     """Incertitude sur la volatilité attendue de demain : on réentraîne Ridge sur 500 échantillons
     rééchantillonnés par blocs de 21 séances et on prédit la même séance (la dernière connue)."""
     rng = np.random.default_rng(SEED + 3)
-    x3 = df[V3_FEATURES].to_numpy(float)
+    x3 = df[FEATURES_EXO].to_numpy(float)
     y = df[TARGET_ABS_COLUMN].to_numpy(float)
-    last = _last_feature_row(df)[V3_FEATURES].to_numpy(float)
+    last = _last_feature_row(df)[FEATURES_EXO].to_numpy(float)
     preds = np.empty(n_boot)
     u_all = []
     for b in range(n_boot):
@@ -513,10 +513,10 @@ def parameter_uncertainty_next_day(df: pd.DataFrame, n_boot: int = 500, block: i
 # ---------------------------------------------------------------------------
 def stress_tests(df: pd.DataFrame, position_usd: float = 100_000.0) -> dict:
     rng = np.random.default_rng(SEED + 4)
-    x3 = df[V3_FEATURES].to_numpy(float)
+    x3 = df[FEATURES_EXO].to_numpy(float)
     model = ridge_factory().fit(x3, df[TARGET_ABS_COLUMN].to_numpy(float))
     calib = fit_calibration(df[TARGET_COLUMN].to_numpy(float), np.maximum(model.predict(x3), VOL_FLOOR))
-    base = _last_feature_row(df)[V3_FEATURES].iloc[0].copy()
+    base = _last_feature_row(df)[FEATURES_EXO].iloc[0].copy()
     vix0 = float(base["VIX_Level"])
 
     def shock(**kw):
@@ -543,7 +543,7 @@ def stress_tests(df: pd.DataFrame, position_usd: float = 100_000.0) -> dict:
     }
     # scénario historique : la séance de VIX maximal (droits de douane, avril 2025), toutes variables cohérentes
     i_max = int(df["VIX_Level"].idxmax())
-    scenarios[f"Historique : {df['Date'].iloc[i_max]} (VIX {df['VIX_Level'].iloc[i_max] * 100:.0f})"] = df[V3_FEATURES].iloc[i_max]
+    scenarios[f"Historique : {df['Date'].iloc[i_max]} (VIX {df['VIX_Level'].iloc[i_max] * 100:.0f})"] = df[FEATURES_EXO].iloc[i_max]
 
     out = {}
     for name, s in scenarios.items():
@@ -614,7 +614,7 @@ LAST_ROW_CACHE: dict = {}
 
 def run(prepared_csv: Path = Path("data/stock_AAPL_prepared.csv"),
         predictions_csv: Path = Path("models/predictions_history.csv"),
-        out_json: Path = Path("models/monte_carlo_v4.json"),
+        out_json: Path = Path("models/monte_carlo.json"),
         out_csv: Path = Path("models/monte_carlo_var_backtest.csv"),
         fig_dir: Path = Path("docs/figures")) -> dict:
     prepared = pd.read_csv(prepared_csv)

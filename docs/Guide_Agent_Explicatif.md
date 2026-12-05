@@ -1,4 +1,4 @@
-# Guide de l'agent explicatif (version 5)
+# Guide de l'agent explicatif
 
 Ce guide explique **comment fonctionne l'agent qui répond à la question « Pourquoi Apple a-t-elle chuté tel jour ? »**, d'où vient chacune de ses conclusions, et **comment le modifier vous-mêmes** (ajouter une règle, un événement, un fait). Il est écrit pour être lu avant l'oral et gardé ouvert pendant que vous travaillez sur le code.
 
@@ -101,7 +101,7 @@ Une séance est retenue si au moins un des deux critères est vrai :
 | Critère | Règle | Pourquoi ce seuil |
 |---|---|---|
 | Seuil | rendement ≤ −3 % | C'est le seuil de la requête Cypher R3 imposée par le cahier des charges. |
-| VaR | perte > VaR à 95 % prévue la veille | Le modèle Monte Carlo (v4) disait « pas plus de X % 19 jours sur 20 » ; s'il a été dépassé, la séance est anormale *par rapport à ce qui était attendu*. Disponible sur les 450 dernières séances. |
+| VaR | perte > VaR à 95 % prévue la veille | Le modèle Monte Carlo disait « pas plus de X % 19 jours sur 20 » ; s'il a été dépassé, la séance est anormale *par rapport à ce qui était attendu*. Disponible sur les 450 dernières séances. |
 
 Résultat : **65 séances** (61 sous −3 %, plus 4 séances où seule la VaR a été dépassée). La raison est gardée (« rendement ≤ −3 % + VaR 95 % dépassée »).
 

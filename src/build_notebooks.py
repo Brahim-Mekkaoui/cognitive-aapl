@@ -28,8 +28,8 @@ Ce notebook déploie un pipeline de préparation et d'analyse exploratoire rigou
 1. **Audit d'intégrité OHLCV & reproductibilité** : types, valeurs manquantes, doublons, ordre chronologique, invariants $Low \\le \\min(Open, Close)$ et $\\max(Open, Close) \\le High$, empreinte SHA-256.
 2. **Double jeu de variables (toutes strictement causales)** :
    - **7 variables obligatoires** du cahier des charges (`Return`, `SMA_7`, `SMA_20`, `RSI_14`, `Volatility_20`, `Volume`, `High_Low_Range`).
-   - **14 variables avancées stationnaires** (version 2 allégée) : ratios normalisés (`Close_SMA20_Ratio`, `SMA7_SMA20_Ratio`), gap overnight, estimateur de volatilité **Garman-Klass (1980)**, volatilité 5j (HAR), momentum 20j, retards $1, 2, 3, 5$, volume relatif logarithmique, rendement au carré, MACD & largeur de Bollinger normalisés.
-   - **5 variables exogènes (version 3)**, toutes connues à la clôture de $t$ : niveau et variation du **VIX** (`VIX_Level`, `VIX_Change`), rendement du **S&P 500** (`SPX_Return`, via l'ETF SPY), et calendrier des **résultats trimestriels** d'Apple (`Days_To_Earnings`, `Earnings_Next_Session`). Leur apport est mesuré dans `models/exogenous_comparison_v3.json`.
+   - **14 variables avancées stationnaires** : ratios normalisés (`Close_SMA20_Ratio`, `SMA7_SMA20_Ratio`), gap overnight, estimateur de volatilité **Garman-Klass (1980)**, volatilité 5j (HAR), momentum 20j, retards $1, 2, 3, 5$, volume relatif logarithmique, rendement au carré, MACD & largeur de Bollinger normalisés.
+   - **5 variables exogènes**, toutes connues à la clôture de $t$ : niveau et variation du **VIX** (`VIX_Level`, `VIX_Change`), rendement du **S&P 500** (`SPX_Return`, via l'ETF SPY), et calendrier des **résultats trimestriels** d'Apple (`Days_To_Earnings`, `Earnings_Next_Session`). Leur apport est mesuré dans `models/exogenous_comparison.json`.
    - **6 variables retirées** car redondantes ou sans apport mesuré : `Log_Return` (doublon de `Return`), `Intraday_Return` (colinéaire avec `Return` et `Overnight_Gap`), `Parkinson_Vol` (corrélation 0,988 avec Garman-Klass), `Vol_Ratio_5_20`, `Momentum_5d` et `DayOfWeek`.
 3. **EDA économétrique approfondie** :
    - Tests de racine unitaire **Augmented Dickey-Fuller (ADF)** prouvant la non-stationnarité des prix vs stationnarité des ratios et rendements.
@@ -237,7 +237,7 @@ def create_notebook_02(output_path: Path = Path("notebooks/02_Predictive_Modelin
 # Phase 3 — Benchmark Multi-Modèles, Walk-Forward, Prédiction de Volatilité, XAI & Évaluation Économique (`AAPL`)
 
 **Protocole scientifique rigoureux :**
-1. **Ablation contrôlée :** `Base-7` (variables obligatoires en dollars/volume brut) vs **variables stationnaires** (18 features sans non-stationnarité de prix, version 2 allégée) vs **extension exogène** (`SPY`, `QQQ`, `^VIX`, `MSFT`, `NVDA`).
+1. **Ablation contrôlée :** `Base-7` (variables obligatoires en dollars/volume brut) vs **variables stationnaires** (18 features sans non-stationnarité de prix) vs **extension exogène** (`SPY`, `QQQ`, `^VIX`, `MSFT`, `NVDA`).
 2. **Baselines légitimes incluses dans la sélection :** `Zero_Baseline`, `Historical_Mean`, `AR1_Benchmark`, comparées à `Linear_Regression`, `Ridge`, `Lasso`, `ElasticNet`, `Random_Forest`, `LightGBM` + variantes avec rétrécissement (*shrinkage*) vers zéro.
 3. **Validation rigoureuse :** réglage exclusif par `TimeSeriesSplit(5)` sur `Train`, évaluation sur `Validation` (15 %) et `Test` (15 %), **Walk-Forward expansif** (~450 séances), **Bootstrap par blocs (IC 95 %)** et **test de Diebold-Mariano**.
 4. **Changement de cible (la partie prédictible) :** modélisation de la volatilité future $|r_{t+1}|$ avec **HAR (Corsi 2009)**, **GARCH(1,1)**, Ridge, Random Forest et LightGBM, plus classification directionnelle (`ROC-AUC`) et horizons 5j/21j.
@@ -458,11 +458,11 @@ print("exploite le signal de volatilité pour réduire le drawdown maximal de -1
 
 
 def create_notebook_03(output_path: Path = Path("notebooks/03_Monte_Carlo.ipynb")) -> None:
-    """Notebook 3 (v4) : méthodes de Monte Carlo (VaR/ES, block bootstrap, intervalles, stress tests)."""
+    """Notebook 3 : méthodes de Monte Carlo (VaR/ES, block bootstrap, intervalles, stress tests)."""
     nb = nbf.v4.new_notebook()
     nb.cells = [
         _md("""
-# Phase 3 bis (v4) — Monte Carlo : VaR, Expected Shortfall, block bootstrap et stress tests (`AAPL`)
+# Phase 3 bis — Monte Carlo : VaR, Expected Shortfall, block bootstrap et stress tests (`AAPL`)
 
 1. **VaR / ES par simulation** : $r_{t+1} = \\mu + \\hat{s}\\,\\widehat{|r|}_{t+1}\\,\\varepsilon$, avec $\\varepsilon \\sim \\mathcal{N}(0,1)$ ou Student $T_\\nu$ ; 20 000 tirages par séance, 450 séances hors échantillon.
 2. **Backtest** : Kupiec (taux d'exceptions), Christoffersen (exceptions groupées), Acerbi-Székely (ES), perte quantile.
@@ -479,7 +479,7 @@ from IPython.display import Image, display
 
 ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
 sys.path.insert(0, str(ROOT))
-res = json.loads((ROOT / "models" / "monte_carlo_v4.json").read_text(encoding="utf-8"))
+res = json.loads((ROOT / "models" / "monte_carlo.json").read_text(encoding="utf-8"))
 print(res["protocole"])
 print("Calibration (dernière fenêtre) :", res["calibration_derniere_fenetre"])
 """),

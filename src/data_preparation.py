@@ -21,8 +21,8 @@ BASE_FEATURE_COLUMNS = [
 ]
 
 # ----- 2. Features avancées (toutes causales & stationnaires) -----
-# Version 2 (allégée) : 14 variables conservées sur 20. Retirées après analyse
-# (ablation, SHAP, permutation, VIF — voir docs/Reference_Completion_Projet.md) :
+# 14 variables conservées sur 20. Retirées après analyse
+# (ablation, SHAP, permutation, VIF) :
 #   Log_Return      : doublon de Return (corrélation = 1,000)
 #   Intraday_Return : Return ≈ Overnight_Gap + Intraday_Return (VIF > 4 800)
 #   Parkinson_Vol   : doublon de GarmanKlass_Vol (corrélation = 0,988)
@@ -55,7 +55,7 @@ ADVANCED_FEATURE_COLUMNS = [
     "BB_Width",             # (2 * std_20) / SMA_20 : largeur de Bollinger normalisée
 ]
 
-# ----- 3. Variables exogènes (version 3) : contexte de marché & calendrier des résultats -----
+# ----- 3. Variables exogènes : contexte de marché & calendrier des résultats -----
 # Toutes sont connues à la clôture de la séance t (aucune information de t+1) :
 #   VIX_Level           : niveau de l'indice de peur VIX à la clôture t (en fraction : 0.20 = 20 points)
 #   VIX_Change          : variation logarithmique du VIX entre t-1 et t
@@ -444,7 +444,7 @@ def run_deep_eda(df_prepared: pd.DataFrame, data_dir: Path = Path("data")) -> ED
     # Effet jour de semaine
     day_names = {0: "Lundi", 1: "Mardi", 2: "Mercredi", 3: "Jeudi", 4: "Vendredi"}
     weekday_rows = []
-    # Le jour de semaine n'est plus une variable du dataset (v2) : il est recalculé ici pour l'EDA seulement.
+    # Le jour de semaine n'est pas une variable du dataset : il est recalculé ici pour l'EDA seulement.
     if "Date" in df_prepared.columns:
         dow_series = pd.to_datetime(df_prepared["Date"]).dt.day_of_week
         for dow, grp in df_prepared.groupby(dow_series):

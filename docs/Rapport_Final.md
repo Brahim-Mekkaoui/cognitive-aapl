@@ -1,6 +1,6 @@
 ---
 title: "Système cognitif d'analyse des marchés financiers et de prévision"
-subtitle: "Apple Inc. (AAPL) : des données au graphe de connaissances, avec un agent qui explique les chutes — Rapport final (version 5)"
+subtitle: "Apple Inc. (AAPL) : des données au graphe de connaissances, avec un agent qui explique les chutes — Rapport final"
 lang: fr-FR
 ---
 
@@ -29,7 +29,7 @@ Un système cognitif imite les étapes du raisonnement humain : percevoir, compr
 - **Source :** Yahoo Finance via la bibliothèque `yfinance` (`src/data_acquisition.py`), prix ajustés des divisions d'actions et dividendes.
 - **Fichier brut :** `data/stock_AAPL_1500.csv`, **1 525 séances** du 2 novembre 2020 au 27 novembre 2026, colonnes Date, Open, High, Low, Close, Volume. Provenance, période, devise et empreinte SHA-256 dans `data/dataset_metadata.json`.
 - **Données de contexte (bonus) :** S&P 500 (ETF SPY), Nasdaq-100 (QQQ), VIX, Microsoft et NVIDIA (`data/market_context_real.csv`), et le calendrier des résultats d'Apple (`data/aapl_earnings_real.csv`). AAPL reste le jeu de données principal.
-- **Nouveau en v5 :** `data/events_calendar.csv`, 65 événements datés et sourcés (réunions de la Fed, inflation, droits de douane, actualités d'Apple), utilisés par l'agent explicatif.
+- **Événements :** `data/events_calendar.csv`, 65 événements datés et sourcés (réunions de la Fed, inflation, droits de douane, actualités d'Apple), utilisés par l'agent explicatif.
 
 # 3. Préparation et analyse exploratoire
 
@@ -106,7 +106,7 @@ Tous les indicateurs n'utilisent que des informations disponibles à la clôture
 - **On ajuste sur le train seulement :** normalisations dans des `Pipeline` scikit-learn ajustés sur l'entraînement ; hyperparamètres choisis par validation croisée temporelle (`TimeSeriesSplit`) sur l'entraînement ; le test n'est utilisé qu'une fois.
 - **Modèles obligatoires :** régression linéaire, Random Forest, et la **baseline au rendement nul** (prédire 0 %). Modèles complémentaires : moyenne historique, AR(1), Ridge, Lasso, ElasticNet, LightGBM.
 - **Métriques :** MAE, RMSE, R². Comparaison statistique par le test de Diebold-Mariano (les écarts de RMSE sont-ils significatifs ?).
-- **Bonus risque :** prévision de l'amplitude |rendement| (modèle Ridge_Vol), et VaR par simulation Monte Carlo (v4).
+- **Bonus risque :** prévision de l'amplitude |rendement| (modèle Ridge_Vol), et VaR par simulation Monte Carlo.
 
 # 6. Évaluation et interprétation des résultats
 
@@ -138,13 +138,13 @@ Tous les indicateurs n'utilisent que des informations disponibles à la clôture
 
 Contrairement au rendement, l'amplitude du lendemain est en partie prévisible : Ridge_Vol explique 9,4 % de sa variance sur le test. L'écart avec la baseline n'atteint pas le seuil de 5 % de Diebold-Mariano (p = 0,18), mais le signe est stable sur validation et test. Les variables qui pèsent le plus (SHAP) sont la volatilité Garman-Klass et le niveau du VIX : un marché déjà agité le reste.
 
-**VaR Monte Carlo (v4, 450 séances).** La VaR à 95 % de Ridge_Vol + loi de Student est dépassée 15 fois pour 22,5 attendues (test de Kupiec : p = 0,08, couverture acceptée) et a la plus faible perte quantile des méthodes testées. Détail : `docs/Ameliorations_Monte_Carlo_v4.md`.
+**VaR Monte Carlo (450 séances).** La VaR à 95 % de Ridge_Vol + loi de Student est dépassée 15 fois pour 22,5 attendues (test de Kupiec : p = 0,08, couverture acceptée) et a la plus faible perte quantile des méthodes testées. Détail : `docs/Monte_Carlo.md`.
 
 ![Backtest de la VaR Monte Carlo](figures/mc_var_backtest.png)
 
 **Évaluation économique (test, frais de 10 points de base).** Une stratégie long/short sur le signe prédit par Ridge perd 29 % par an (102 allers-retours par an). Une stratégie qui réduit l'exposition quand le risque prévu monte (Moreira et Muir, 2017) garde 30,7 % de rendement annualisé avec une perte maximale de −10,7 % (contre −12,7 % pour l'achat simple) : la prévision de risque a une utilité concrète, la prévision de rendement non.
 
-## 6.3 Expliquer après coup : l'agent explicatif (v5)
+## 6.3 Expliquer après coup : l'agent explicatif
 
 Les sections 6.1 et 6.2 montrent qu'on ne prévoit pas les chutes. On peut en revanche les **expliquer** une fois survenues, en croisant le graphe de connaissances, la décomposition marché / Apple et le modèle de risque. C'est le rôle de l'agent explicatif, sans LLM, détaillé dans `docs/Guide_Agent_Explicatif.md`.
 
@@ -181,7 +181,7 @@ Les sections 6.1 et 6.2 montrent qu'on ne prévoit pas les chutes. On peut en re
 
 **Hiérarchie.** Les classes sont rangées sous `DomainEntity` (Company, Sector, Market), `ObservationEvent` (TradingSession) et `AnalyticalArtifact` (Prediction, PredictionModel). `PredictionModel` a 4 sous-classes (modèles de référence, linéaires, ensemblistes, économétriques). Les 6 classes imposées sont déclarées disjointes. Liens vers FIBO par `rdfs:seeAlso`.
 
-**Ajouts v5 pour l'agent explicatif.**
+**Classes de l'agent explicatif.**
 
 - `Event` et 6 sous-classes (EarningsRelease, MonetaryPolicyDecision, TradePolicyAnnouncement, MacroDataRelease, CompanyNews, GlobalMarketShock) : un fait extérieur daté et sourcé, *cause possible*. À distinguer de `MarketEvent` (déjà présent), qui est le choc observé sur le cours, c'est-à-dire *l'effet*.
 - `Explanation` (l'explication produite) et `ExplanationRule` (une règle de l'agent, 14 individus).
@@ -189,9 +189,7 @@ Les sections 6.1 et 6.2 montrent qu'on ne prévoit pas les chutes. On peut en re
 
 **Validation.** 2 649 triplets RDF. SHACL (pyshacl) : conforme. Axiomes (disjonction, `NEXT_SESSION` irréflexive et asymétrique) : cohérents. Les 12 règles SWRL sont relues correctement par la bibliothèque owlready2.
 
-**Protégé.** L'ontologie est générée par script (`src/ontology_builder.py`, bibliothèque rdflib) pour être reproductible. Les captures Protégé (hiérarchie, propriétés, individu, raisonneur HermiT, onglet SWRL) se font sur un poste équipé de Protégé, selon `docs/Captures_Protege_Etapes.md`, et s'insèrent ici.
-
-*[Emplacement des captures Protégé : docs/captures/protege/01 à 05]*
+**Protégé.** L'ontologie est générée par script (`src/ontology_builder.py`, bibliothèque rdflib) pour être reproductible. Le fichier `ontology/financial_ontology.owl` s'ouvre directement dans Protégé (hiérarchie, propriétés, individus, raisonneur HermiT, onglet SWRL).
 
 # 8. Construction du graphe de connaissances
 
@@ -261,7 +259,7 @@ Lancement : `streamlit run dashboard/app.py`. Les données sont mises en cache (
 | 2. Analyse des indicateurs | SMA 7 et 20, RSI avec seuils 30/70, volatilité |
 | 3. Résultats prédictifs | comparaison des modèles, volatilité, SHAP, Monte Carlo |
 | 4. Graphe de connaissances | validation de l'ontologie, schéma, exécution des requêtes R1 à R7 |
-| **5. Pourquoi ? (v5)** | choix d'une chute, explication, puis le raisonnement en onglets : faits et sources, poids (bêta, SHAP), règles évaluées, texte |
+| **5. Pourquoi ?** | choix d'une chute, explication, puis le raisonnement en onglets : faits et sources, poids (bêta, SHAP), règles évaluées, texte |
 
 ![Vue 1 : tableau de bord](captures/streamlit/streamlit_vue1.png)
 

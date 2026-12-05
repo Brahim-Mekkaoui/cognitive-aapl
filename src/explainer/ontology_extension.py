@@ -1,4 +1,4 @@
-"""Extension v5 de l'ontologie : couche « explication ».
+"""Extension de l'ontologie : couche « explication ».
 
 Ajoute à l'ontologie OWL (appelé par src/ontology_builder.py) :
   * classes   : Event (+ 6 sous-classes), Explanation, ExplanationRule ;

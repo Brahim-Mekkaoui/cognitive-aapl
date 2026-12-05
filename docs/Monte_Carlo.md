@@ -1,6 +1,6 @@
-# Version 4 : méthodes de Monte Carlo (AAPL)
+# Méthodes de Monte Carlo (AAPL)
 
-*Base : version 3, sans aucune modification des données ni des modèles existants. Tout le nouveau calcul est dans `src/monte_carlo.py`, lancé par `python -m src.monte_carlo` (environ 20 secondes). Les résultats sont dans `models/monte_carlo_v4.json`, le notebook `notebooks/03_Monte_Carlo.ipynb` et un nouvel onglet du tableau de bord.*
+*Le calcul est dans `src/monte_carlo.py`, lancé par `python -m src.monte_carlo` (environ 20 secondes). Les résultats sont dans `models/monte_carlo.json`, le notebook `notebooks/03_Monte_Carlo.ipynb` et un onglet dédié du tableau de bord.*
 
 ## Sigles utilisés
 
@@ -18,7 +18,7 @@
 | **IC** | intervalle de confiance |
 | **OOS / walk-forward** | évaluation hors échantillon où l'on réentraîne le modèle toutes les 21 séances en n'utilisant que le passé |
 
-**Protocole commun.** Toutes les évaluations se font sur les **450 dernières séances** (de février 2025 à novembre 2026), en walk-forward expansif : départ à 70 % des données et réentraînement toutes les 21 séances. C'est exactement le protocole de la v3, donc les chiffres sont comparables. Toute calibration (échelle, degrés de liberté) est estimée **uniquement sur la fenêtre d'entraînement** ; un test automatique le vérifie (`test_calibration_uses_only_training_window`).
+**Protocole commun.** Toutes les évaluations se font sur les **450 dernières séances** (de février 2025 à novembre 2026), en walk-forward expansif : départ à 70 % des données et réentraînement toutes les 21 séances. C'est exactement le protocole de l'évaluation des variables exogènes, donc les chiffres sont comparables. Toute calibration (échelle, degrés de liberté) est estimée **uniquement sur la fenêtre d'entraînement** ; un test automatique le vérifie (`test_calibration_uses_only_training_window`).
 
 ---
 
@@ -112,7 +112,7 @@ La règle de la racine du temps, utilisée par défaut dans la réglementation, 
 
 ### Intuition
 
-Le test de Diebold-Mariano de la v3 suppose que les écarts d'erreur sont à peu près indépendants d'un jour à l'autre. Or la volatilité arrive **en grappes** : une journée agitée est souvent suivie d'autres journées agitées. Le block bootstrap rééchantillonne des **blocs de séances consécutives**, ce qui garde l'ordre du temps à l'intérieur de chaque bloc. On obtient ainsi la vraie variabilité de l'écart, sans hypothèse de loi.
+Le test de Diebold-Mariano utilisé pour les variables exogènes suppose que les écarts d'erreur sont à peu près indépendants d'un jour à l'autre. Or la volatilité arrive **en grappes** : une journée agitée est souvent suivie d'autres journées agitées. Le block bootstrap rééchantillonne des **blocs de séances consécutives**, ce qui garde l'ordre du temps à l'intérieur de chaque bloc. On obtient ainsi la vraie variabilité de l'écart, sans hypothèse de loi.
 
 ### Formules
 
@@ -130,9 +130,9 @@ Le test de Diebold-Mariano de la v3 suppose que les écarts d'erreur sont à peu
 
 | Comparaison | R² OOS | p unilatérale (6 variantes : 2 types × 3 longueurs de bloc) | IC 95 % (bloc de 10) |
 |---|---|---|---|
-| **Ridge v3 contre moyenne historique** | **+16,8 %** | **0,079 – 0,091** | [−10,6 % ; +32,9 %] |
-| Ridge v2 contre moyenne historique | +13,4 % | 0,085 – 0,112 | [−11,6 % ; +28,2 %] |
-| Ridge v3 contre Ridge v2 (apport des variables exogènes) | +3,9 % | 0,085 – 0,107 | [−2,2 % ; +9,0 %] |
+| **Ridge avec exogènes contre moyenne historique** | **+16,8 %** | **0,079 – 0,091** | [−10,6 % ; +32,9 %] |
+| Ridge sans exogènes contre moyenne historique | +13,4 % | 0,085 – 0,112 | [−11,6 % ; +28,2 %] |
+| Ridge avec contre sans exogènes (apport des variables exogènes) | +3,9 % | 0,085 – 0,107 | [−2,2 % ; +9,0 %] |
 
 **Jeu de test, 225 séances** (prédictions de `predictions_history.csv`) :
 
@@ -145,7 +145,7 @@ Le test de Diebold-Mariano de la v3 suppose que les écarts d'erreur sont à peu
 
 **Verdict.** Le résultat est **stable** : quelles que soient la longueur des blocs et la méthode, la p-value unilatérale reste entre 0,08 et 0,11. Le gain de Ridge est donc **significatif au seuil de 10 % mais pas au seuil de 5 %**. La raison est claire : l'essentiel du gain se joue sur quelques journées de crise, qui sont rares dans 450 séances. En revanche, le gain est **significatif à 5 % quand on l'évalue sur l'usage réel du modèle**, c'est-à-dire la VaR 95 % (partie 1). Ce n'est pas contradictoire : la VaR ne dépend que de la capacité à **classer** les jours calmes et les jours agités, alors que l'erreur quadratique est dominée par l'ampleur exacte de quelques chocs extrêmes, imprévisibles par nature (+15,3 % le 9 avril 2025).
 
-*Note : le R² walk-forward de Ridge v3 passe de 16,68 % (v3) à 16,81 %. La seule différence est un plancher de 0,3 % appliqué à la volatilité prédite, nécessaire pour simuler (une volatilité nulle ou négative n'a pas de sens).*
+*Note : le R² walk-forward de Ridge avec exogènes est ici de 16,81 % contre 16,68 % dans l'évaluation des variables exogènes. La seule différence est un plancher de 0,3 % appliqué à la volatilité prédite, nécessaire pour simuler (une volatilité nulle ou négative n'a pas de sens).*
 
 ---
 
@@ -196,7 +196,7 @@ On modifie les variables d'entrée selon un scénario extrême, on lit la volati
 | **Historique : 8 avril 2025 (VIX 52)** | 5,59 % | 11,9 % | 19,1 % | 24,6 % | 24 590 $ |
 
 **Lecture :**
-- La publication des résultats multiplie le risque par 2,5. C'est cohérent avec la v3 : le mouvement moyen le lendemain d'une publication est 2,4 fois plus grand qu'un jour normal.
+- La publication des résultats multiplie le risque par 2,5. C'est cohérent avec l'évaluation des variables exogènes : le mouvement moyen le lendemain d'une publication est 2,4 fois plus grand qu'un jour normal.
 - **Scénario historique** : avec les vraies variables du 8 avril 2025, le modèle prédisait une VaR 99 % de 19 %. Le lendemain, Apple a fait **+15,3 %** (suspension des droits de douane). Le mouvement est resté dans la fourchette de risque, mais dans le sens de la hausse.
 - **Le stress test révèle une limite du modèle.** Un VIX qui **bondit** à 40 dans la journée fait *baisser* le risque prédit, alors qu'un VIX **installé** à 40 l'augmente. En effet, la régression Ridge donne un coefficient négatif à `VIX_Change` : historiquement, après un pic soudain du VIX, la séance suivante est souvent plus calme, car la peur retombe en partie. Mais un modèle linéaire extrapole mal cette relation à un choc de cette taille (+35 % en un jour). C'est exactement ce que doit montrer un stress test : **les scénarios cohérents (historique, krach complet) sont fiables, mais un choc isolé sur une seule variable peut tromper un modèle linéaire.**
 - **Choc de taux** : il n'y a pas de variable de taux d'intérêt dans le dataset, donc ce scénario ne peut pas être simulé directement. Pour l'ajouter, il faudrait télécharger le rendement à 10 ans américain (^TNX) dans `src/market_context.py`.
@@ -204,25 +204,22 @@ On modifie les variables d'entrée selon un scénario extrême, on lit la volati
 
 ---
 
-## 5. Ce qu'il faut retenir pour la soutenance
+## 5. Ce qu'il faut retenir
 
 1. **Monte Carlo transforme une prédiction de volatilité en décision de risque** : VaR et ES quotidiennes, sur 10 séances et en scénario de crise.
 2. **La VaR pilotée par Ridge + Student est la plus précise des cinq méthodes testées** (plus petite perte quantile), devant GARCH et la simulation historique. Comme GARCH, elle passe le test du nombre d'exceptions (Kupiec) et celui des exceptions groupées (Christoffersen) aux deux niveaux, alors que la volatilité constante et la simulation historique échouent au second. Son avantage est **significatif à 5 %** (test unilatéral) pour la VaR 95 %.
-3. **Sur la précision brute (erreur quadratique), le gain de Ridge reste significatif à 10 % mais pas à 5 %**, et cela quelle que soit la variante du block bootstrap. La conclusion de la v3 tient. Monte Carlo explique pourquoi : le gain se joue sur quelques journées de crise.
+3. **Sur la précision brute (erreur quadratique), le gain de Ridge reste significatif à 10 % mais pas à 5 %**, et cela quelle que soit la variante du block bootstrap. La conclusion de l'évaluation des variables exogènes tient. Monte Carlo explique pourquoi : le gain se joue sur quelques journées de crise.
 4. **Les intervalles de prédiction sont bien calibrés** (90,2 % de couverture observée pour 90 % visés).
 5. **Les stress tests** chiffrent le risque en dollars et montrent honnêtement une limite du modèle linéaire face aux chocs isolés.
 
-## 6. Fichiers ajoutés ou modifiés
+## 6. Fichiers concernés
 
-- `src/monte_carlo.py` (nouveau) : les 4 méthodes, le backtest et les figures.
-- `tests/test_monte_carlo.py` (nouveau) : 7 tests (convergence vers la formule exacte, queues de la loi de Student, Kupiec et Christoffersen, détection d'un vrai gain par le bootstrap, ordre du temps dans les blocs, **aucune fuite du futur**, complétude des résultats). **La suite complète passe : 20 tests sur 20.**
-- `notebooks/03_Monte_Carlo.ipynb` (nouveau, exécuté sans erreur), généré par `src/build_notebooks.py`.
-- `dashboard/app.py` : nouvel onglet « Monte Carlo : VaR, bootstrap, stress (v4) » dans la vue « Résultats prédictifs ».
-- `models/monte_carlo_v4.json` et `models/monte_carlo_var_backtest.csv` (VaR et ES quotidiennes de chaque méthode).
+- `src/monte_carlo.py` : les 4 méthodes, le backtest et les figures.
+- `tests/test_monte_carlo.py` : 7 tests (convergence vers la formule exacte, queues de la loi de Student, Kupiec et Christoffersen, détection d'un vrai gain par le bootstrap, ordre du temps dans les blocs, **aucune fuite du futur**, complétude des résultats).
+- `notebooks/03_Monte_Carlo.ipynb`, généré par `src/build_notebooks.py`.
+- `dashboard/app.py` : onglet « Monte Carlo : VaR, bootstrap, stress » dans la vue « Résultats prédictifs ».
+- `models/monte_carlo.json` et `models/monte_carlo_var_backtest.csv` (VaR et ES quotidiennes de chaque méthode).
 - `docs/figures/mc_var_backtest.png` et `docs/figures/mc_trajectoires_prix.png`.
-- `README.md` : commande `python -m src.monte_carlo` et nouvelle arborescence.
-
-Aucune donnée ni aucun modèle de la v3 n'a été modifié : inutile de relancer l'import Neo4j.
 
 ## Références
 

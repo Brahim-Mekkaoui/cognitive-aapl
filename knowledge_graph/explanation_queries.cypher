@@ -1,5 +1,5 @@
 // ============================================================================
-// Requêtes de l'agent explicatif (v5). Copiez-les dans Neo4j Browser.
+// Requêtes de l'agent explicatif. Copiez-les dans Neo4j Browser.
 // Dans Browser, définissez d'abord les paramètres :
 //   :param ticker => 'AAPL'
 //   :param date => '2025-04-03'

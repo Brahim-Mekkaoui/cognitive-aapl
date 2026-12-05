@@ -168,7 +168,7 @@ def build_financial_ontology(
             ),
         )
     )
-    g.add((onto_ref, OWL.versionInfo, Literal("3.0.0 (v5 : couche explicative)")))
+    g.add((onto_ref, OWL.versionInfo, Literal("1.0.0")))
 
     # --- Super-classes + 6 classes obligatoires + extension sémantique ---
     super_classes = {
@@ -487,7 +487,7 @@ def build_financial_ontology(
                     g.add((s_uri, FIN.HAS_PREDICTION, p_uri))
                     g.add((p_uri, FIN.GENERATED_BY, model_uri_map[model_key]))
 
-    # --- v5 : couche explicative (Event, Explanation, ExplanationRule, règles SWRL) ---
+    # --- Couche explicative (Event, Explanation, ExplanationRule, règles SWRL) ---
     # Le détail est dans src/explainer/ontology_extension.py (module séparé pour rester lisible).
     from src.explainer.ontology_extension import ajouter_couche_explicative
 
@@ -513,7 +513,7 @@ def build_financial_ontology(
         "shacl_report_text": shacl_report_text.strip(),
         "axioms_audit": axiom_audit,
         "owl_neo4j_property_mapping": OWL_NEO4J_PROPERTY_MAPPING,
-        "explainer_layer_v5": explainer_summary,
+        "explainer_layer": explainer_summary,
     }
     validation_json.parent.mkdir(parents=True, exist_ok=True)
     validation_json.write_text(json.dumps(val_summary, indent=2, ensure_ascii=False), encoding="utf-8")

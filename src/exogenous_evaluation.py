@@ -1,11 +1,11 @@
-"""Version 3 : évaluation honnête de l'apport des variables exogènes (VIX, S&P 500, calendrier des résultats).
+"""Évaluation honnête de l'apport des variables exogènes (VIX, S&P 500, calendrier des résultats).
 
 Compare, en walk-forward expansif (réentraînement toutes les 21 séances sur ~450 séances hors échantillon) :
-  - jeu v2 (18 variables internes à AAPL)  vs  jeu v3 (v2 + 5 variables exogènes)
+  - jeu de base (18 variables internes à AAPL)  vs  jeu avec exogènes (base + 5 variables exogènes)
   - sur les deux cibles : rendement de t+1 (modèles obligatoires) et volatilité |rendement de t+1|
   - avec une ablation par groupe (VIX seul, S&P 500 seul, résultats seuls) pour la volatilité.
 
-Usage : python -m src.exogenous_evaluation   ->  models/exogenous_comparison_v3.json
+Usage : python -m src.exogenous_evaluation   ->  models/exogenous_comparison.json
 """
 
 from __future__ import annotations
@@ -29,8 +29,8 @@ from src.modeling import (
     walk_forward_expanding,
 )
 
-V3_FEATURES = list(STATIONARY_FEATURE_COLUMNS)
-V2_FEATURES = [c for c in V3_FEATURES if c not in EXOGENOUS_FEATURE_COLUMNS]
+FEATURES_EXO = list(STATIONARY_FEATURE_COLUMNS)
+FEATURES_BASE = [c for c in FEATURES_EXO if c not in EXOGENOUS_FEATURE_COLUMNS]
 GROUPS = {
     "VIX": ["VIX_Level", "VIX_Change"],
     "SP500": ["SPX_Return"],
@@ -62,10 +62,10 @@ def _summary(y: np.ndarray, pred: np.ndarray, bench: np.ndarray) -> dict:
     }
 
 
-def run(prepared_csv: Path = Path("data/stock_AAPL_prepared.csv"), out_json: Path = Path("models/exogenous_comparison_v3.json")) -> dict:
+def run(prepared_csv: Path = Path("data/stock_AAPL_prepared.csv"), out_json: Path = Path("models/exogenous_comparison.json")) -> dict:
     df = build_supervised_dataset(pd.read_csv(prepared_csv))
     results: dict = {"protocol": "Walk-forward expansif, départ à 70 % des données, réentraînement toutes les 21 séances",
-                     "v2_features": V2_FEATURES, "v3_added_features": [c for c in V3_FEATURES if c not in V2_FEATURES]}
+                     "base_features": FEATURES_BASE, "exogenous_added_features": [c for c in FEATURES_EXO if c not in FEATURES_BASE]}
 
     for target_name, target, models in [
         ("return_t+1", TARGET_COLUMN, ["Linear_Regression", "Random_Forest"]),
@@ -74,38 +74,38 @@ def run(prepared_csv: Path = Path("data/stock_AAPL_prepared.csv"), out_json: Pat
         block: dict = {}
         for m in models:
             fac = _factories()[m]
-            r2 = _wf(df, V2_FEATURES, target, fac)
-            r3 = _wf(df, V3_FEATURES, target, fac)
+            r2 = _wf(df, FEATURES_BASE, target, fac)
+            r3 = _wf(df, FEATURES_EXO, target, fac)
             y = np.asarray(r2["actuals"])
             hist = np.asarray([np.mean(df[target].to_numpy()[: int(len(df) * 0.70) + i]) for i in range(len(y))])
             p2, p3 = np.asarray(r2["predictions"]), np.asarray(r3["predictions"])
             dm_stat, dm_p = diebold_mariano_test(y, p3, p2, h=1)
             block[m] = {
                 "n_oos": int(len(y)),
-                "v2": _summary(y, p2, hist),
-                "v3": _summary(y, p3, hist),
-                "dm_v3_vs_v2": {"stat": float(dm_stat), "p_value": float(dm_p),
-                                 "lecture": "stat < 0 : v3 meilleur ; p < 0,05 : différence significative"},
+                "sans_exogenes": _summary(y, p2, hist),
+                "avec_exogenes": _summary(y, p3, hist),
+                "dm_exo_vs_base": {"stat": float(dm_stat), "p_value": float(dm_p),
+                                 "lecture": "stat < 0 : modèle avec exogènes meilleur ; p < 0,05 : différence significative"},
             }
             if target == TARGET_ABS_COLUMN:
                 dates = pd.Series(r2["dates"])
                 is_earn = dates.map(df.set_index("Date")["Earnings_Next_Session"]).to_numpy() == 1
                 block[m]["earnings_reaction_days"] = {
                     "n": int(is_earn.sum()),
-                    "mae_v2": float(np.mean(np.abs(y[is_earn] - p2[is_earn]))) if is_earn.any() else None,
-                    "mae_v3": float(np.mean(np.abs(y[is_earn] - p3[is_earn]))) if is_earn.any() else None,
+                    "mae_base": float(np.mean(np.abs(y[is_earn] - p2[is_earn]))) if is_earn.any() else None,
+                    "mae_exo": float(np.mean(np.abs(y[is_earn] - p3[is_earn]))) if is_earn.any() else None,
                 }
         if target == TARGET_ABS_COLUMN:
             abl = {}
             fac = _factories()["Ridge"]
-            base = _wf(df, V2_FEATURES, target, fac)
+            base = _wf(df, FEATURES_BASE, target, fac)
             y = np.asarray(base["actuals"])
             hist = np.asarray([np.mean(df[target].to_numpy()[: int(len(df) * 0.70) + i]) for i in range(len(y))])
             for g, cols in GROUPS.items():
-                rg = _wf(df, V2_FEATURES + cols, target, fac)
+                rg = _wf(df, FEATURES_BASE + cols, target, fac)
                 pg = np.asarray(rg["predictions"])
                 _, p = diebold_mariano_test(y, pg, np.asarray(base["predictions"]), h=1)
-                abl[f"v2+{g}"] = {**_summary(y, pg, hist), "dm_p_vs_v2": float(p)}
+                abl[f"base+{g}"] = {**_summary(y, pg, hist), "dm_p_vs_base": float(p)}
             block["Ridge_group_ablation"] = abl
         results[target_name] = block
 

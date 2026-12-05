@@ -16,7 +16,7 @@ MARKET_CONTEXT_CSV = ROOT / "data" / "market_context_real.csv"   # MSFT, NVDA, S
 EARNINGS_CSV = ROOT / "data" / "aapl_earnings_real.csv"          # dates de résultats (Yahoo Finance)
 EVENTS_CSV = ROOT / "data" / "events_calendar.csv"               # événements datés et sourcés (à compléter)
 PREDICTIONS_CSV = ROOT / "models" / "predictions_history.csv"    # prédictions datées (rendement et volatilité)
-VAR_CSV = ROOT / "models" / "monte_carlo_var_backtest.csv"       # VaR prévues (Monte Carlo, v4)
+VAR_CSV = ROOT / "models" / "monte_carlo_var_backtest.csv"       # VaR prévues (Monte Carlo)
 SUMMARY_JSON = ROOT / "models" / "modeling_summary.json"         # liste des variables, découpage
 QUALITY_JSON = ROOT / "data" / "data_quality_report.json"        # seuil Q90 de volatilité
 RISK_MODEL_PKL = ROOT / "models" / "ridge_volatility.pkl"        # modèle de risque Ridge_Vol
@@ -30,7 +30,7 @@ PEERS = ("MSFT", "NVDA")   # entreprises reliées à Apple par CO_MOVES_WITH dan
 # Une séance est « anormale » si son rendement est inférieur ou égal à -3 %
 # (c'est le seuil de la requête Cypher R3 imposée par le cahier des charges)
 DROP_THRESHOLD = -0.03
-# ... ou si la perte dépasse la VaR à 95 % prévue la veille par le modèle Monte Carlo (v4).
+# ... ou si la perte dépasse la VaR à 95 % prévue la veille par le modèle Monte Carlo.
 VAR_COLUMN = "Ridge_MC_Student_VaR95"
 
 # --- Étape 3 : attribution ------------------------------------------------------

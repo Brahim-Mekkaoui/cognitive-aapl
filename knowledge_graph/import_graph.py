@@ -415,7 +415,7 @@ def import_knowledge_graph(
 
 
 def import_explainer_layer() -> dict[str, int]:
-    """v5 : couche de l'agent explicatif (contexte de marché, Event, ExplanationRule).
+    """Couche de l'agent explicatif (contexte de marché, Event, ExplanationRule).
 
     Le code est dans src/explainer/graph_writer.py pour rester séparé de l'import de base.
     """
@@ -432,4 +432,4 @@ def import_explainer_layer() -> dict[str, int]:
 if __name__ == "__main__":
     summary_counts = import_knowledge_graph()
     print("Importation transactionnelle Neo4j terminée :", summary_counts)
-    print("Couche agent explicatif (v5) :", import_explainer_layer())
+    print("Couche agent explicatif :", import_explainer_layer())

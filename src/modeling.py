@@ -690,7 +690,7 @@ def _run_multi_horizon_and_exogenous(
         piv_cls = ctx.pivot(index="Date", columns="Ticker", values="Close")
         df_ext = df_sup.copy()
         exog_cols = []
-        # v3 : le S&P 500 (SPX_Return) et le VIX (VIX_Level, VIX_Change) font déjà partie des variables principales ;
+        # Le S&P 500 (SPX_Return) et le VIX (VIX_Level, VIX_Change) font déjà partie des variables principales ;
         # l'extension n'ajoute donc que le contexte supplémentaire (QQQ, MSFT, NVDA) pour éviter les doublons.
         already_in_main = {"SPY": "SPX_Return" in stationary_features}
         for sym, col_name in [("SPY", "SPY_Return"), ("QQQ", "QQQ_Return"), ("MSFT", "MSFT_Return"), ("NVDA", "NVDA_Return")]:

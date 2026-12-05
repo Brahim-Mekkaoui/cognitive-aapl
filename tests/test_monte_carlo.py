@@ -1,4 +1,4 @@
-"""Tests de la couche Monte Carlo (v4) : simulation, backtests de VaR, block bootstrap, absence de fuite."""
+"""Tests de la couche Monte Carlo : simulation, backtests de VaR, block bootstrap, absence de fuite."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from scipy import stats
 from src import monte_carlo as mc
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-MC_JSON = PROJECT_ROOT / "models" / "monte_carlo_v4.json"
+MC_JSON = PROJECT_ROOT / "models" / "monte_carlo.json"
 
 
 def test_monte_carlo_var_es_converge_to_closed_form():
@@ -73,7 +73,7 @@ def test_calibration_uses_only_training_window():
     df_b = df.copy()
     df_b.loc[df_b.index[m:], [TARGET_COLUMN, TARGET_ABS_COLUMN]] *= 10   # on « truque » le futur
     wf_b = mc.walk_forward_with_calibration(df_b)
-    for col in ["Ridge_v3", "Hist_Mean", "cal_s_norm", "cal_nu", "cal_s_t"]:
+    for col in ["Ridge_Exo", "Hist_Mean", "cal_s_norm", "cal_nu", "cal_s_t"]:
         np.testing.assert_allclose(wf_a[col].to_numpy(), wf_b[col].to_numpy())
 
 

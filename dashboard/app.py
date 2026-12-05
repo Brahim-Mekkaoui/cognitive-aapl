@@ -14,7 +14,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from dashboard.why_view import render_why_view  # noqa: E402  (v5 : vue « Pourquoi ? »)
+from dashboard.why_view import render_why_view  # noqa: E402  (vue « Pourquoi ? »)
 from knowledge_graph.queries_service import (  # noqa: E402
     PREDEFINED_QUERIES,
     fetch_graph_overview,
@@ -28,7 +28,7 @@ QUALITY_REPORT_PATH = PROJECT_ROOT / "data" / "data_quality_report.json"
 EDA_REPORT_PATH = PROJECT_ROOT / "data" / "eda_report.json"
 MODEL_SUMMARY_PATH = PROJECT_ROOT / "models" / "modeling_summary.json"
 PREDICTIONS_PATH = PROJECT_ROOT / "models" / "predictions_history.csv"
-MONTE_CARLO_PATH = PROJECT_ROOT / "models" / "monte_carlo_v4.json"
+MONTE_CARLO_PATH = PROJECT_ROOT / "models" / "monte_carlo.json"
 MC_VAR_PATH = PROJECT_ROOT / "models" / "monte_carlo_var_backtest.csv"
 ONTO_VAL_PATH = PROJECT_ROOT / "ontology" / "ontology_validation_report.json"
 
@@ -526,7 +526,7 @@ elif selected_view == VIEWS[2]:
         "Walk-Forward expansif",
         "Volatilité (HAR / GARCH / ML)",
         "XAI (SHAP) & Backtest Coûts",
-        "Monte Carlo : VaR, bootstrap, stress (v4)",
+        "Monte Carlo : VaR, bootstrap, stress",
     ])
 
     with tab_ret:
@@ -915,7 +915,7 @@ elif selected_view == VIEWS[3]:
 
 
 # ============================================================================
-# VUE 5 (v5) : POURQUOI ? — AGENT EXPLICATIF (code dans dashboard/why_view.py)
+# VUE 5 : POURQUOI ? — AGENT EXPLICATIF (code dans dashboard/why_view.py)
 # ============================================================================
 else:
     render_why_view(neo_driver, neo_db)

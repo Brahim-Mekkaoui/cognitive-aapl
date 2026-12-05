@@ -77,7 +77,7 @@
       "type": "xsd:boolean"
     }
   ],
-  "explainer_layer_v5": {
+  "explainer_layer": {
     "regles": 14,
     "swrl_traduites": [
       "R01_CHOC_MARCHE",

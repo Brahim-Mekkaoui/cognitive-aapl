@@ -1,4 +1,4 @@
-"""Tests de l'agent explicatif (v5).
+"""Tests de l'agent explicatif.
 
 Chaque test vérifie une propriété qu'on doit pouvoir défendre à l'oral :
 traçabilité, absence d'invention, cohérence graphe/CSV, exactitude de SHAP.

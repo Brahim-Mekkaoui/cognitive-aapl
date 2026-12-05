@@ -224,7 +224,7 @@ def test_modeling_summary_has_advanced_fields():
 
 
 def test_exogenous_features_have_no_future_leak(tmp_path):
-    """v3 : modifier le contexte de marché du dernier jour ne doit changer aucune ligne antérieure."""
+    """Modifier le contexte de marché du dernier jour ne doit changer aucune ligne antérieure."""
     import shutil
     from pathlib import Path
 

@@ -50,7 +50,7 @@ FAITS: dict[str, FactSpec] = {
     "categories_evenements": FactSpec("Catégories d'événements", "liste", "Catégories des événements datés qui touchent cette séance."),
     "part_marche": FactSpec("Part due au marché", "pct_signe", "Bêta × rendement du S&P 500 : ce que le marché « explique » de la variation."),
     "part_specifique": FactSpec("Part propre à Apple", "pct_signe", "Rendement d'Apple moins la part due au marché."),
-    "var95_prevue": FactSpec("VaR 95 % prévue", "pct", "Perte maximale attendue 19 jours sur 20, prévue la veille (Monte Carlo, v4).", "veille"),
+    "var95_prevue": FactSpec("VaR 95 % prévue", "pct", "Perte maximale attendue 19 jours sur 20, prévue la veille (Monte Carlo).", "veille"),
     "vol_prevue": FactSpec("Amplitude prévue", "pct", "Amplitude |rendement| prévue la veille par le modèle de risque Ridge_Vol.", "veille"),
 }
 

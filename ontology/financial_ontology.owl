@@ -2959,7 +2959,7 @@ Niveau de confiance : élevée (au moins un événement daté et sourcé est rel
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Ontology"/>
     <rdfs:label xml:lang="en">Financial Cognitive System Ontology</rdfs:label>
     <rdfs:comment xml:lang="fr">Ontologie OWL 2 alignée FIBO modélisant entreprises cotées, indices, événements de marché, régimes de volatilité, séances boursières, modèles prédictifs et prédictions.</rdfs:comment>
-    <owl:versionInfo>3.0.0 (v5 : couche explicative)</owl:versionInfo>
+    <owl:versionInfo>1.0.0</owl:versionInfo>
   </rdf:Description>
   <rdf:Description rdf:about="http://www.semanticweb.org/financial-cognitive-system/ontology#R09_BAISSE_SPECIFIQUE">
     <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NamedIndividual"/>
