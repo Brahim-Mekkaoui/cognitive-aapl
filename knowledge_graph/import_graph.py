@@ -15,6 +15,8 @@ from neo4j import Driver, GraphDatabase
 from src.copilot.settings import get_setting
 from src.data_acquisition import DEFAULT_COMPANY_NAME, DEFAULT_MARKET, DEFAULT_SECTOR, DEFAULT_TICKER
 
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
 CORE_MODEL_EXPORT_ORDER = [
     "Zero_Baseline",
     "Historical_Mean",
@@ -214,12 +216,12 @@ def _tx_run_query(tx, query: str, **params) -> None:
 
 
 def import_knowledge_graph(
-    prepared_csv: Path = Path("data/stock_AAPL_prepared.csv"),
-    predictions_csv: Path = Path("models/predictions_history.csv"),
-    summary_json: Path = Path("models/modeling_summary.json"),
-    quality_json: Path = Path("data/data_quality_report.json"),
-    eda_json: Path = Path("data/eda_report.json"),
-    market_context_csv: Path = Path("data/market_context_real.csv"),
+    prepared_csv: Path = PROJECT_ROOT / "data/stock_AAPL_prepared.csv",
+    predictions_csv: Path = PROJECT_ROOT / "models/predictions_history.csv",
+    summary_json: Path = PROJECT_ROOT / "models/modeling_summary.json",
+    quality_json: Path = PROJECT_ROOT / "data/data_quality_report.json",
+    eda_json: Path = PROJECT_ROOT / "data/eda_report.json",
+    market_context_csv: Path = PROJECT_ROOT / "data/market_context_real.csv",
     ticker: str = DEFAULT_TICKER,
     company_name: str = DEFAULT_COMPANY_NAME,
     sector_name: str = DEFAULT_SECTOR,

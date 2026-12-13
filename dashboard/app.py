@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 import json
 import sys
 from pathlib import Path
@@ -16,6 +17,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from dashboard.copilot_view import render_copilot_view  # noqa: E402  (vue « Copilot »)
 from dashboard.why_view import render_why_view  # noqa: E402  (vue « Pourquoi ? »)
+from src.copilot.settings import get_setting  # noqa: E402
 from knowledge_graph.queries_service import (  # noqa: E402
     PREDEFINED_QUERIES,
     count_company_sessions,
@@ -850,6 +852,37 @@ elif selected_view == VIEWS[3]:
             with st.container(border=True):
                 st.subheader("Relations dans Neo4j")
                 st.dataframe(pd.DataFrame(overview["relationships"]), hide_index=True, alt="Comptage des relations Neo4j")
+
+    admin_password = get_setting("ADMIN_PASSWORD")
+    if admin_password and get_setting("NEO4J_PASSWORD"):
+        # Chargement du graphe depuis le serveur de l'application (utile si le port 7687 est bloqué
+        # sur le poste local). Protégé par ADMIN_PASSWORD, défini uniquement dans les secrets.
+        with st.expander("Administration : charger le graphe dans Neo4j", icon=":material/admin_panel_settings:"):
+            st.caption("Import idempotent (contraintes + MERGE) : il peut être relancé sans créer de doublon. "
+                       "Durée : environ une minute.")
+            with st.form("admin_import_graph"):
+                saisie = st.text_input("Mot de passe administrateur", type="password")
+                lancer = st.form_submit_button("Charger le graphe", icon=":material/upload:")
+            if lancer:
+                if not hmac.compare_digest(saisie.encode(), admin_password.encode()):
+                    st.error("Mot de passe incorrect.")
+                else:
+                    from knowledge_graph.import_graph import import_explainer_layer, import_knowledge_graph
+
+                    try:
+                        with st.status("Chargement du graphe…", expanded=True) as status:
+                            status.write("Séances, modèles, prédictions et événements…")
+                            counts = import_knowledge_graph()
+                            status.write(f"Graphe de base : {counts}")
+                            status.write("Couche de l'agent explicatif…")
+                            status.write(f"Agent explicatif : {import_explainer_layer()}")
+                            status.update(label="Graphe chargé", state="complete")
+                    except Exception as exc:  # message lisible plutôt qu'une trace
+                        st.error(f"Échec du chargement : {exc}")
+                    else:
+                        get_cached_neo4j_connection.clear()
+                        get_graph_session_count.clear()
+                        st.success("Graphe chargé. Rechargez la page pour utiliser Neo4j dans toutes les vues.")
 
     tab_sessions, tab_preds, tab_cypher = st.tabs(
         ["Consultation des séances", "Consultation des prédictions", "Requêtes Cypher documentées (R1–R7)"]
