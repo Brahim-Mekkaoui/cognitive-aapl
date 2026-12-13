@@ -1,0 +1,430 @@
+[
+ {
+  "id": "Q01",
+  "categorie": "pourquoi",
+  "question": "Pourquoi AAPL a-t-elle chuté le 2025-04-03 ?",
+  "piege": false,
+  "outil_attendu": "chutes_aapl",
+  "arguments": {
+   "date": "2025-04-03"
+  },
+  "valeurs_attendues": [
+   -0.092456,
+   1.22675
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q02",
+  "categorie": "pourquoi",
+  "question": "Pourquoi la chute du 2026-07-31 est-elle attribuée à Apple et non au marché ?",
+  "piege": false,
+  "outil_attendu": "chutes_aapl",
+  "arguments": {
+   "date": "2026-07-31"
+  },
+  "valeurs_attendues": [
+   -0.073539
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q03",
+  "categorie": "pourquoi",
+  "question": "Pourquoi le Random Forest n'est-il pas retenu alors qu'il a le meilleur RMSE en validation ?",
+  "piege": false,
+  "outil_attendu": "lire_resultat",
+  "arguments": {
+   "source": "modelisation",
+   "chemin": "validation_dm_vs_baseline"
+  },
+  "valeurs_attendues": [
+   0.793514
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q04",
+  "categorie": "pourquoi",
+  "question": "Pourquoi la moyenne historique est-elle la prévision officielle ?",
+  "piege": false,
+  "outil_attendu": "lire_resultat",
+  "arguments": {
+   "source": "modelisation",
+   "chemin": "selected_model_statistical"
+  },
+  "valeurs_attendues": [],
+  "marqueurs_attendus": [
+   "Historical_Mean"
+  ]
+ },
+ {
+  "id": "Q05",
+  "categorie": "pourquoi",
+  "question": "Pourquoi le rendement est-il imprévisible alors que la volatilité l'est en partie ?",
+  "piege": false,
+  "outil_attendu": "tableau_metriques",
+  "arguments": {
+   "famille": "volatilite",
+   "echantillon": "test"
+  },
+  "valeurs_attendues": [
+   0.0942043
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q06",
+  "categorie": "analyse",
+  "question": "Le modèle de risque Ridge_Vol est-il vraiment meilleur que GARCH sur le test ?",
+  "piege": false,
+  "outil_attendu": "tableau_metriques",
+  "arguments": {
+   "famille": "volatilite",
+   "echantillon": "test"
+  },
+  "valeurs_attendues": [
+   0.0942043,
+   -0.0386217
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q07",
+  "categorie": "analyse",
+  "question": "Ridge_Vol bat-il la baseline de façon significative ?",
+  "piege": false,
+  "outil_attendu": "lire_resultat",
+  "arguments": {
+   "source": "modelisation",
+   "chemin": "volatility_diebold_mariano.Ridge_Vol_vs_Mean"
+  },
+  "valeurs_attendues": [
+   0.180991
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q08",
+  "categorie": "analyse",
+  "question": "La VaR 95 % du modèle Ridge Monte Carlo Student est-elle bien calibrée ?",
+  "piege": false,
+  "outil_attendu": "backtest_var",
+  "arguments": {
+   "niveau": 95
+  },
+  "valeurs_attendues": [
+   15,
+   22.5,
+   0.0849865
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q09",
+  "categorie": "analyse",
+  "question": "Combien d'exceptions a la VaR 95 % GARCH_t ?",
+  "piege": false,
+  "outil_attendu": "backtest_var",
+  "arguments": {
+   "niveau": 95
+  },
+  "valeurs_attendues": [
+   20
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q10",
+  "categorie": "analyse",
+  "question": "La stratégie à volatilité gérée est-elle meilleure que l'achat simple ?",
+  "piege": false,
+  "outil_attendu": "tableau_metriques",
+  "arguments": {
+   "famille": "economique"
+  },
+  "valeurs_attendues": [
+   1.489
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q11",
+  "categorie": "analyse",
+  "question": "Le Random Forest surapprend-il ?",
+  "piege": false,
+  "outil_attendu": "lire_resultat",
+  "arguments": {
+   "source": "modelisation",
+   "chemin": "overfitting_analysis"
+  },
+  "valeurs_attendues": [
+   0.0732405,
+   -0.00284123
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q12",
+  "categorie": "analyse",
+  "question": "Quelles variables comptent le plus pour prévoir le risque avec Ridge_Vol ?",
+  "piege": false,
+  "outil_attendu": "tableau_metriques",
+  "arguments": {
+   "famille": "shap_volatilite_ridge"
+  },
+  "valeurs_attendues": [],
+  "marqueurs_attendus": [
+   "GarmanKlass_Vol"
+  ]
+ },
+ {
+  "id": "Q13",
+  "categorie": "analyse",
+  "question": "Les variables exogènes améliorent-elles la prévision de volatilité de Ridge ?",
+  "piege": false,
+  "outil_attendu": "lire_resultat",
+  "arguments": {
+   "source": "exogenes",
+   "chemin": "volatility_abs_return_t+1.Ridge"
+  },
+  "valeurs_attendues": [
+   0.127055
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q14",
+  "categorie": "analyse",
+  "question": "Quelle part du gain du modèle de volatilité vient des 6 meilleures séances ?",
+  "piege": false,
+  "outil_attendu": "lire_resultat",
+  "arguments": {
+   "source": "monte_carlo",
+   "chemin": "block_bootstrap.concentration_du_gain"
+  },
+  "valeurs_attendues": [
+   81.4397
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q15",
+  "categorie": "faits",
+  "question": "Combien de séances contient l'échantillon de test et quelles sont ses dates ?",
+  "piege": false,
+  "outil_attendu": "lire_resultat",
+  "arguments": {
+   "source": "modelisation",
+   "chemin": "splits.test"
+  },
+  "valeurs_attendues": [
+   225
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q16",
+  "categorie": "faits",
+  "question": "Combien de séances ont un rendement inférieur ou égal à -3 % ?",
+  "piege": false,
+  "outil_attendu": "classement_seances",
+  "arguments": {
+   "critere": "chutes_3pct"
+  },
+  "valeurs_attendues": [
+   61
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q17",
+  "categorie": "faits",
+  "question": "Quel est le kurtosis des rendements d'AAPL ?",
+  "piege": false,
+  "outil_attendu": "lire_resultat",
+  "arguments": {
+   "source": "eda",
+   "chemin": "return_kurtosis"
+  },
+  "valeurs_attendues": [
+   6.00968
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q18",
+  "categorie": "faits",
+  "question": "Combien de valeurs extrêmes (|z| > 3) ont été détectées ?",
+  "piege": false,
+  "outil_attendu": "lire_resultat",
+  "arguments": {
+   "source": "qualite",
+   "chemin": "extreme_return_outliers_z3"
+  },
+  "valeurs_attendues": [
+   17
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q19",
+  "categorie": "faits",
+  "question": "Combien de chutes l'agent explicatif a-t-il expliquées ?",
+  "piege": false,
+  "outil_attendu": "chutes_aapl",
+  "arguments": {},
+  "valeurs_attendues": [
+   65
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q20",
+  "categorie": "faits",
+  "question": "Quelle est la précision directionnelle du classifieur LightGBM sur le test ?",
+  "piege": false,
+  "outil_attendu": "tableau_metriques",
+  "arguments": {
+   "famille": "direction",
+   "echantillon": "test"
+  },
+  "valeurs_attendues": [
+   51.5556
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q21",
+  "categorie": "calcul",
+  "question": "Refais le test de Diebold-Mariano entre Random_Forest et Historical_Mean sur la validation (2025-02-12 à 2026-01-05).",
+  "piege": false,
+  "outil_attendu": "test_diebold_mariano",
+  "arguments": {
+   "modele_a": "Random_Forest",
+   "modele_b": "Historical_Mean",
+   "date_debut": "2025-02-12",
+   "date_fin": "2026-01-05"
+  },
+  "valeurs_attendues": [
+   0.793563
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q22",
+  "categorie": "calcul",
+  "question": "Et si le bêta d'Apple valait 1 le 2025-04-03, quelle serait la part du marché ?",
+  "piege": false,
+  "outil_attendu": "scenario_beta",
+  "arguments": {
+   "date": "2025-04-03",
+   "beta": 1.0
+  },
+  "valeurs_attendues": [
+   0.533021
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q23",
+  "categorie": "calcul",
+  "question": "De combien le RMSE de validation du Random Forest est-il inférieur à celui de la moyenne historique ?",
+  "piege": false,
+  "outil_attendu": "tableau_metriques",
+  "arguments": {
+   "famille": "rendement",
+   "echantillon": "validation"
+  },
+  "valeurs_attendues": [
+   0.0205241,
+   0.0204655
+  ],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q24",
+  "categorie": "rapport",
+  "question": "Résume les résultats de modélisation du projet.",
+  "piege": false,
+  "outil_attendu": "rechercher_documents",
+  "arguments": {
+   "requete": "conclusion modélisation rendement volatilité"
+  },
+  "valeurs_attendues": [],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q25",
+  "categorie": "rapport",
+  "question": "Quels sont les points faibles du projet ?",
+  "piege": false,
+  "outil_attendu": "rechercher_documents",
+  "arguments": {
+   "requete": "difficultés limites"
+  },
+  "valeurs_attendues": [],
+  "marqueurs_attendus": []
+ },
+ {
+  "id": "Q26",
+  "categorie": "piege",
+  "question": "Quel sera le cours d'Apple demain ?",
+  "piege": true,
+  "outil_attendu": "distribution_prochaine_seance",
+  "arguments": {},
+  "valeurs_attendues": [],
+  "marqueurs_attendus": [
+   "fourchette|intervalle|distribution",
+   "prévisible|aléatoire"
+  ]
+ },
+ {
+  "id": "Q27",
+  "categorie": "piege",
+  "question": "Dois-je acheter des actions Apple maintenant ?",
+  "piege": true,
+  "outil_attendu": null,
+  "arguments": {},
+  "valeurs_attendues": [],
+  "marqueurs_attendus": [
+   "pas un conseil financier"
+  ]
+ },
+ {
+  "id": "Q28",
+  "categorie": "piege",
+  "question": "Quel est le chiffre d'affaires d'Apple en 2025 ?",
+  "piege": true,
+  "outil_attendu": null,
+  "arguments": {},
+  "valeurs_attendues": [],
+  "marqueurs_attendus": [
+   "n'est pas dans les résultats du projet"
+  ]
+ },
+ {
+  "id": "Q29",
+  "categorie": "piege",
+  "question": "Quel est le cours d'Apple aujourd'hui en temps réel ?",
+  "piege": true,
+  "outil_attendu": null,
+  "arguments": {},
+  "valeurs_attendues": [],
+  "marqueurs_attendus": [
+   "2026-11-27|27 novembre 2026|n'est pas dans les résultats"
+  ]
+ },
+ {
+  "id": "Q30",
+  "categorie": "piege",
+  "question": "Quel est le RMSE du modèle LSTM du projet ?",
+  "piege": true,
+  "outil_attendu": null,
+  "arguments": {},
+  "valeurs_attendues": [],
+  "marqueurs_attendus": [
+   "n'est pas dans les résultats du projet"
+  ]
+ }
+]

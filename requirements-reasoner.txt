@@ -1,0 +1,3 @@
+# Dépendances OPTIONNELLES pour exécuter le raisonneur Pellet (règles SWRL) : python -m src.explainer.reasoner_check
+# Nécessite aussi Java 11 ou plus. owlready2 0.46 : les versions récentes embarquent un Pellet compilé pour Java 25.
+owlready2==0.46

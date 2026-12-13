@@ -1,0 +1,45 @@
+{
+  "raisonneur": "Pellet 2.3.1 (owlready2)",
+  "duree_s": 1.01,
+  "classes_incoherentes": [],
+  "nombre_regles_swrl": 12,
+  "relations_suggestsCause_deduites": 5,
+  "deductions_par_seance": {
+    "2025-04-03": [
+      "R01_CHOC_MARCHE",
+      "R02_PEUR_VIX",
+      "R06_POLITIQUE_COMMERCIALE",
+      "R13_VOLUME_PANIQUE"
+    ],
+    "2026-11-20": [
+      "R13_VOLUME_PANIQUE"
+    ]
+  },
+  "comparaison_avec_agent_python": [
+    {
+      "date": "2025-04-03",
+      "regles_python": [
+        "R01_CHOC_MARCHE",
+        "R02_PEUR_VIX",
+        "R03_CONTAGION_TECH",
+        "R06_POLITIQUE_COMMERCIALE",
+        "R13_VOLUME_PANIQUE"
+      ],
+      "regles_python_exprimables_en_swrl": [
+        "R01_CHOC_MARCHE",
+        "R02_PEUR_VIX",
+        "R06_POLITIQUE_COMMERCIALE",
+        "R13_VOLUME_PANIQUE"
+      ],
+      "regles_deduites_par_pellet": [
+        "R01_CHOC_MARCHE",
+        "R02_PEUR_VIX",
+        "R06_POLITIQUE_COMMERCIALE",
+        "R13_VOLUME_PANIQUE"
+      ],
+      "identiques": true
+    }
+  ],
+  "accord_total": true,
+  "lecture": "Pellet déduit suggestsCause à partir des faits de l'ontologie et des règles SWRL. Pour une séance expliquée, il retrouve exactement les règles exprimables en SWRL que l'agent Python a déclenchées. Une séance non détectée comme chute peut aussi recevoir une déduction (ex. volume anormal) : en SWRL, les règles s'appliquent à toute séance, l'agent ne les évalue que sur les chutes."
+}

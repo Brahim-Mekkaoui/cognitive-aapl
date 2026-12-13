@@ -1,0 +1,23 @@
+{
+  "ticker": "AAPL",
+  "company_name": "Apple Inc.",
+  "sector": "Technology",
+  "market": "NASDAQ",
+  "source": "Yahoo Finance (yfinance)",
+  "source_url": "https://finance.yahoo.com/quote/AAPL/history/",
+  "currency": "USD",
+  "price_adjustment": "Prix OHLC ajustés splits et dividendes (cohérence Low <= Open,Close <= High)",
+  "downloaded_at_utc": "2026-11-28T15:22:49.277342+00:00",
+  "rows": 1525,
+  "start_date": "2020-11-02",
+  "end_date": "2026-11-27",
+  "columns": [
+    "Date",
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume"
+  ],
+  "sha256": "c2257308f26183fda9e2dc8d6e44f93a7459cc67721652a4107f74613537524a"
+}

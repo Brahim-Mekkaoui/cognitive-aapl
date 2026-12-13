@@ -1,0 +1,23 @@
+{
+  "raw_rows": 1525,
+  "prepared_rows": 1500,
+  "warmup_rows_dropped": 25,
+  "missing_values_raw": {
+    "Date": 0,
+    "Open": 0,
+    "High": 0,
+    "Low": 0,
+    "Close": 0,
+    "Volume": 0
+  },
+  "duplicate_dates": 0,
+  "is_chronological": true,
+  "ohlc_violations": 0,
+  "non_positive_prices": 0,
+  "negative_volumes": 0,
+  "extreme_return_outliers_z3": 17,
+  "start_date": "2020-12-08",
+  "end_date": "2026-11-27",
+  "volatility_q75": 0.01917157474620726,
+  "volatility_q90": 0.022995687053217372
+}

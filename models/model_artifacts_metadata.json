@@ -1,0 +1,57 @@
+{
+  "created_at_utc": "2026-12-02T10:04:09.014085+00:00",
+  "python_version": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
+  "library_versions": {
+    "scikit-learn": "1.9.1",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3",
+    "lightgbm": "4.7.0",
+    "shap": "0.54.1",
+    "arch": "9.0.0",
+    "statsmodels": "0.15.0"
+  },
+  "dataset_sha256": "885665bc7fcc4a7e6079c7f61a9a3e573a39ee7ef24c5e184c271c649784b8e1",
+  "artifacts": {
+    "linear_regression.pkl": {
+      "class": "Pipeline",
+      "sha256": "6c838d986904b91c1238d4a2f95f88518b29f8769f6f77deea5318215aba0dbc",
+      "bytes": 1756
+    },
+    "ridge.pkl": {
+      "class": "Pipeline",
+      "sha256": "c05979797143587adbbeba554e6802fccef235b56c6039ee0646716fae414a04",
+      "bytes": 1542
+    },
+    "lasso.pkl": {
+      "class": "Pipeline",
+      "sha256": "224ea575310626928637e57a66c0ce569f689300575338f5ac758f4c8ae86399",
+      "bytes": 1621
+    },
+    "elasticnet.pkl": {
+      "class": "Pipeline",
+      "sha256": "b810c65dfb9d5ce6a628a917d2aedb11205659d327867cae89032f27bc66ca33",
+      "bytes": 1626
+    },
+    "random_forest.pkl": {
+      "class": "RandomForestRegressor",
+      "sha256": "b19c34636884992cdf9df4e57680bce2972a274e5265c230bab8267a78741040",
+      "bytes": 173013
+    },
+    "rf_volatility.pkl": {
+      "class": "RandomForestRegressor",
+      "sha256": "49716f3d1013c166757f46e49aaa27efe0990182853532456ce2b9815d47d0a6",
+      "bytes": 342528
+    },
+    "ridge_volatility.pkl": {
+      "class": "Pipeline",
+      "sha256": "5f1d619bedede29f13a7d0cc9ea7607ee9aadf13f65eaca77a6c268dac6d77cb",
+      "bytes": 1542
+    },
+    "lightgbm.pkl": {
+      "class": "LGBMRegressor",
+      "sha256": "a930e7b8b9bba0ff441134d0906058ae389f6bdde2b7b3812176c2e64058a987",
+      "bytes": 5644
+    }
+  }
+}

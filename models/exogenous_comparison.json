@@ -1,0 +1,136 @@
+{
+  "protocol": "Walk-forward expansif, départ à 70 % des données, réentraînement toutes les 21 séances",
+  "base_features": [
+    "Return",
+    "RSI_14",
+    "Volatility_20",
+    "High_Low_Range",
+    "Close_SMA20_Ratio",
+    "SMA7_SMA20_Ratio",
+    "Overnight_Gap",
+    "GarmanKlass_Vol",
+    "Realized_Vol_5d",
+    "Momentum_20d",
+    "Return_Lag1",
+    "Return_Lag2",
+    "Return_Lag3",
+    "Return_Lag5",
+    "Relative_Volume",
+    "Return_Squared",
+    "MACD_Signal",
+    "BB_Width"
+  ],
+  "exogenous_added_features": [
+    "VIX_Level",
+    "VIX_Change",
+    "SPX_Return",
+    "Days_To_Earnings",
+    "Earnings_Next_Session"
+  ],
+  "return_t+1": {
+    "Linear_Regression": {
+      "n_oos": 450,
+      "sans_exogenes": {
+        "rmse": 0.018786309120793328,
+        "mae": 0.012443484831701919,
+        "r2_oos_vs_hist_mean_pct": -2.5463373570865366
+      },
+      "avec_exogenes": {
+        "rmse": 0.018932661777349986,
+        "mae": 0.012571957537443548,
+        "r2_oos_vs_hist_mean_pct": -4.1503126348082064
+      },
+      "dm_exo_vs_base": {
+        "stat": 2.08728742011538,
+        "p_value": 0.0368621612439235,
+        "lecture": "stat < 0 : modèle avec exogènes meilleur ; p < 0,05 : différence significative"
+      }
+    },
+    "Random_Forest": {
+      "n_oos": 450,
+      "sans_exogenes": {
+        "rmse": 0.01853019067399169,
+        "mae": 0.012281993198082077,
+        "r2_oos_vs_hist_mean_pct": 0.23068250187830985
+      },
+      "avec_exogenes": {
+        "rmse": 0.018525183533454552,
+        "mae": 0.012266002352657155,
+        "r2_oos_vs_hist_mean_pct": 0.2845936038804897
+      },
+      "dm_exo_vs_base": {
+        "stat": -0.40254718809056894,
+        "p_value": 0.6872813676103395,
+        "lecture": "stat < 0 : modèle avec exogènes meilleur ; p < 0,05 : différence significative"
+      }
+    }
+  },
+  "volatility_abs_return_t+1": {
+    "Ridge": {
+      "n_oos": 450,
+      "sans_exogenes": {
+        "rmse": 0.013003696793830824,
+        "mae": 0.008647863301124083,
+        "r2_oos_vs_hist_mean_pct": 13.266954654954633
+      },
+      "avec_exogenes": {
+        "rmse": 0.012745091353643453,
+        "mae": 0.008385048771638412,
+        "r2_oos_vs_hist_mean_pct": 16.68238456353045
+      },
+      "dm_exo_vs_base": {
+        "stat": -1.5258183456214705,
+        "p_value": 0.12705511053295782,
+        "lecture": "stat < 0 : modèle avec exogènes meilleur ; p < 0,05 : différence significative"
+      },
+      "earnings_reaction_days": {
+        "n": 7,
+        "mae_base": 0.017456225750069033,
+        "mae_exo": 0.015529467265768818
+      }
+    },
+    "Random_Forest": {
+      "n_oos": 450,
+      "sans_exogenes": {
+        "rmse": 0.013282606605132044,
+        "mae": 0.008768318970909263,
+        "r2_oos_vs_hist_mean_pct": 9.506466417920434
+      },
+      "avec_exogenes": {
+        "rmse": 0.01346274912594825,
+        "mae": 0.008687582605365545,
+        "r2_oos_vs_hist_mean_pct": 7.035222913359429
+      },
+      "dm_exo_vs_base": {
+        "stat": 1.58741194597556,
+        "p_value": 0.11241937546832426,
+        "lecture": "stat < 0 : modèle avec exogènes meilleur ; p < 0,05 : différence significative"
+      },
+      "earnings_reaction_days": {
+        "n": 7,
+        "mae_base": 0.018525469771639706,
+        "mae_exo": 0.018404313192144063
+      }
+    },
+    "Ridge_group_ablation": {
+      "base+VIX": {
+        "rmse": 0.012865812254394095,
+        "mae": 0.008501205479792722,
+        "r2_oos_vs_hist_mean_pct": 15.096548480608273,
+        "dm_p_vs_base": 0.05264384332609984
+      },
+      "base+SP500": {
+        "rmse": 0.013006916420554503,
+        "mae": 0.00865731936146962,
+        "r2_oos_vs_hist_mean_pct": 13.224000315892182,
+        "dm_p_vs_base": 0.5528060460116664
+      },
+      "base+Earnings": {
+        "rmse": 0.012879698100780946,
+        "mae": 0.008538768604232368,
+        "r2_oos_vs_hist_mean_pct": 14.913179957012822,
+        "dm_p_vs_base": 0.4093062530110303
+      }
+    }
+  }
+}

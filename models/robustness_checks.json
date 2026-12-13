@@ -1,0 +1,162 @@
+{
+  "rendement_annualise": {
+    "cagr_compose": 0.2001798078951067,
+    "moyenne_arithmetique_x252": 0.2211084576550956,
+    "moyenne_composee_(1+m)^252-1": 0.2473377904244527,
+    "annees": 5.968514715947981,
+    "lecture": "Le taux composé (CAGR) est le rendement réellement obtenu. (1 + moyenne)^252 − 1 surestime le rendement quand la volatilité est forte (écart ≈ σ²/2 par an) : ne pas l'utiliser comme rendement annualisé."
+  },
+  "modeles_degeneres": {
+    "Lasso": "prévision constante (+0.0779 %) : le modèle n'utilise aucune variable et se ramène à une baseline",
+    "ElasticNet": "prévision constante (+0.0779 %) : le modèle n'utilise aucune variable et se ramène à une baseline",
+    "LightGBM": "prévision constante (+0.0779 %) : le modèle n'utilise aucune variable et se ramène à une baseline",
+    "LightGBM_Shrink_0.3": "prévision constante (+0.0234 %) : le modèle n'utilise aucune variable et se ramène à une baseline"
+  },
+  "selection_random_forest": {
+    "dm_p_validation_vs_moyenne_historique": 0.7935141618093393,
+    "r2_train": 0.07324050411974714,
+    "r2_test": -0.002841227468614038,
+    "lecture": "Avantage de validation non significatif (bruit) et surapprentissage : la moyenne historique est retenue."
+  },
+  "puissance_statistique": {
+    "seances_test": 225,
+    "volatilite_quotidienne_test": 0.016346002488452645,
+    "r2_minimal_detectable_80pct": 0.03453837525987972,
+    "puissance_si_r2_vrai_0_5pct": 0.182828762703516,
+    "seances_necessaires_r2_0_5pct": 1568,
+    "lecture": "Avec 225 séances de test, seul un R² d'environ 3,5 % ou plus serait détecté 8 fois sur 10. « Aucun modèle ne bat la baseline » est donc une absence de preuve, pas une preuve d'absence d'un petit signal."
+  },
+  "strategie_volatilite_geree": {
+    "seances_test": 225,
+    "frais_bps": 10.0,
+    "sharpe_vol_geree": 1.4965377959475494,
+    "sharpe_achat_simple": 1.489090513329449,
+    "rendement_annualise_arith_vol_geree": 0.30667159041673037,
+    "rendement_annualise_arith_achat_simple": 0.3864593599999999,
+    "drawdown_max_vol_geree": -0.10703345483096094,
+    "drawdown_max_achat_simple": -0.12706167325362028,
+    "exposition_moyenne_vol_geree": 0.8511978319984829,
+    "test_ecart_sharpe": {
+      "delta_sharpe": 0.007447282618100459,
+      "ic95": [
+        -0.4827372593919695,
+        0.5417457820039162
+      ],
+      "p_value_bilaterale": 0.9786,
+      "bloc": 10,
+      "n_bootstrap": 10000
+    },
+    "lecture": "Sharpe équivalent : l'écart n'est pas significatif. La stratégie gagne moins (exposition moyenne < 1) avec un drawdown un peu plus faible, sur un seul marché haussier de 225 séances. C'est un test d'utilité de la prévision de risque, pas une preuve de surperformance."
+  },
+  "couverture_var95": {
+    "n": 450,
+    "attendu": 22.5,
+    "bande_95": [
+      14,
+      32
+    ],
+    "exceptions_par_methode": {
+      "GARCH_t": 20,
+      "Ridge_MC_Normal": 14,
+      "Ridge_MC_Student": 15,
+      "SimHistorique_250j": 26,
+      "VolConstante_MC_Normal": 20,
+      "VolConstante_MC_Student": 23
+    },
+    "lecture": "Ridge + Student : 15 exceptions (3,3 %) pour 22,5 attendues : VaR plutôt conservatrice, Kupiec limite (p ≈ 0,08). Les écarts de couverture entre méthodes restent dans la bande de fluctuation binomiale ; l'argument solide est la VaR moyenne la plus basse (perte quantile minimale) à couverture acceptable."
+  },
+  "hyperparametres_volatilite": {
+    "ridge_vol": {
+      "valeur_utilisee": 50.0,
+      "choix_tscv_train": 250.0,
+      "grille": {
+        "0.1": {
+          "tscv_rmse_train": 0.011353851854066021,
+          "r2_validation": 0.20418741372941673,
+          "r2_test": 0.09646111230083942
+        },
+        "1.0": {
+          "tscv_rmse_train": 0.011308708396384492,
+          "r2_validation": 0.20395004933812388,
+          "r2_test": 0.09642151367520169
+        },
+        "5.0": {
+          "tscv_rmse_train": 0.011159294080842078,
+          "r2_validation": 0.20285541851254818,
+          "r2_test": 0.0962156009107602
+        },
+        "10.0": {
+          "tscv_rmse_train": 0.011042399503205371,
+          "r2_validation": 0.20154567354815456,
+          "r2_test": 0.0959480335129631
+        },
+        "25.0": {
+          "tscv_rmse_train": 0.010857562693239689,
+          "r2_validation": 0.19829908030170917,
+          "r2_test": 0.09521677670329465
+        },
+        "50.0": {
+          "tscv_rmse_train": 0.010728457293232465,
+          "r2_validation": 0.19456261145663145,
+          "r2_test": 0.09420434262005195
+        },
+        "100.0": {
+          "tscv_rmse_train": 0.010633824365279296,
+          "r2_validation": 0.19021605993844026,
+          "r2_test": 0.09249985514743808
+        },
+        "250.0": {
+          "tscv_rmse_train": 0.010573366918794812,
+          "r2_validation": 0.1848905350139165,
+          "r2_test": 0.08777608258317704
+        },
+        "500.0": {
+          "tscv_rmse_train": 0.010583928988901852,
+          "r2_validation": 0.1812144925220459,
+          "r2_test": 0.08041932685993192
+        },
+        "1000.0": {
+          "tscv_rmse_train": 0.010650698040923716,
+          "r2_validation": 0.1755014613934136,
+          "r2_test": 0.06873690827226153
+        }
+      },
+      "r2_test_min_max_sur_grille": [
+        0.06873690827226153,
+        0.09646111230083942
+      ]
+    },
+    "rf_vol": {
+      "valeur_utilisee": 4,
+      "choix_tscv_train": 3,
+      "grille": {
+        "2": {
+          "tscv_rmse_train": 0.01063823983842265,
+          "r2_validation": 0.10519058693005812,
+          "r2_test": -0.025229202212342594
+        },
+        "3": {
+          "tscv_rmse_train": 0.01063023952293545,
+          "r2_validation": 0.10230118729566662,
+          "r2_test": -0.015993213171488607
+        },
+        "4": {
+          "tscv_rmse_train": 0.010635267883602478,
+          "r2_validation": 0.10034697885344412,
+          "r2_test": -0.013574473966200484
+        },
+        "6": {
+          "tscv_rmse_train": 0.010641695835721585,
+          "r2_validation": 0.09738766897550533,
+          "r2_test": -0.013601380000842989
+        },
+        "8": {
+          "tscv_rmse_train": 0.010643365539022509,
+          "r2_validation": 0.0965124028045864,
+          "r2_test": -0.01772681784234198
+        }
+      }
+    },
+    "lecture": "Les valeurs fixées à la main sont comparées au choix d'une validation croisée temporelle (TimeSeriesSplit, 5 plis) faite sur l'entraînement seulement. Le test n'intervient pas dans le choix."
+  }
+}

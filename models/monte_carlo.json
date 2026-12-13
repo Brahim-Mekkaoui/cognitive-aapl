@@ -1,0 +1,909 @@
+{
+  "protocole": "Walk-forward expansif (départ 70 %, réentraînement toutes les 21 séances, 450 séances hors échantillon). 20000 tirages Monte Carlo par séance.",
+  "calibration_derniere_fenetre": {
+    "s_normale": 1.347098691703469,
+    "nu_student": 6.013054070273121,
+    "s_student": 1.1025900445093497
+  },
+  "var_es_backtest": {
+    "VaR_95": {
+      "GARCH_t": {
+        "var_moyenne_pct": 2.7964599377223722,
+        "es_moyenne_pct": 3.970892496595444,
+        "kupiec": {
+          "exceptions": 20,
+          "expected": 22.5,
+          "rate": 0.044444444444444446,
+          "lr": 0.3032700410268774,
+          "p_value": 0.5818396241171029
+        },
+        "christoffersen": {
+          "n11_consecutive": 2,
+          "lr": 1.1508760344163864,
+          "p_value": 0.28336584002381837
+        },
+        "acerbi_szekely_z2": 0.0047048453398721435,
+        "pinball_loss_x1e4": 21.327626324663253
+      },
+      "Ridge_MC_Normal": {
+        "var_moyenne_pct": 2.711316165813164,
+        "es_moyenne_pct": 3.418884121575111,
+        "kupiec": {
+          "exceptions": 14,
+          "expected": 22.5,
+          "rate": 0.03111111111111111,
+          "lr": 3.8830733071121415,
+          "p_value": 0.04877519610697312
+        },
+        "christoffersen": {
+          "n11_consecutive": 1,
+          "lr": 0.5791002741734319,
+          "p_value": 0.446665200962334
+        },
+        "acerbi_szekely_z2": -0.19437530139324322,
+        "pinball_loss_x1e4": 19.6337530512388
+      },
+      "Ridge_MC_Student": {
+        "var_moyenne_pct": 2.619334729080224,
+        "es_moyenne_pct": 3.6360212134307806,
+        "kupiec": {
+          "exceptions": 15,
+          "expected": 22.5,
+          "rate": 0.03333333333333333,
+          "lr": 2.9668629160812827,
+          "p_value": 0.08498651363511112
+        },
+        "christoffersen": {
+          "n11_consecutive": 1,
+          "lr": 0.4193978595911503,
+          "p_value": 0.517237653611903
+        },
+        "acerbi_szekely_z2": -0.20591325914191982,
+        "pinball_loss_x1e4": 19.50029514970907
+      },
+      "SimHistorique_250j": {
+        "var_moyenne_pct": 2.6844132777777774,
+        "es_moyenne_pct": 4.005593333333334,
+        "kupiec": {
+          "exceptions": 26,
+          "expected": 22.5,
+          "rate": 0.057777777777777775,
+          "lr": 0.5469573913387364,
+          "p_value": 0.4595635742594224
+        },
+        "christoffersen": {
+          "n11_consecutive": 6,
+          "lr": 9.413350736090326,
+          "p_value": 0.0021541122570176707
+        },
+        "acerbi_szekely_z2": 0.2663735966814724,
+        "pinball_loss_x1e4": 22.288263055555557
+      },
+      "VolConstante_MC_Normal": {
+        "var_moyenne_pct": 2.8237922492445424,
+        "es_moyenne_pct": 3.5600794231553228,
+        "kupiec": {
+          "exceptions": 20,
+          "expected": 22.5,
+          "rate": 0.044444444444444446,
+          "lr": 0.3032700410268774,
+          "p_value": 0.5818396241171029
+        },
+        "christoffersen": {
+          "n11_consecutive": 5,
+          "lr": 10.982315945581824,
+          "p_value": 0.000919854065270731
+        },
+        "acerbi_szekely_z2": 0.13780179698113493,
+        "pinball_loss_x1e4": 22.220742754318263
+      },
+      "VolConstante_MC_Student": {
+        "var_moyenne_pct": 2.6375056763004987,
+        "es_moyenne_pct": 3.948919559499008,
+        "kupiec": {
+          "exceptions": 23,
+          "expected": 22.5,
+          "rate": 0.051111111111111114,
+          "lr": 0.011614732509116266,
+          "p_value": 0.9141768173081097
+        },
+        "christoffersen": {
+          "n11_consecutive": 5,
+          "lr": 8.271599290716214,
+          "p_value": 0.004027001829930321
+        },
+        "acerbi_szekely_z2": 0.13582985133919934,
+        "pinball_loss_x1e4": 22.087059632576775
+      }
+    },
+    "VaR_99": {
+      "GARCH_t": {
+        "var_moyenne_pct": 4.616221804707621,
+        "es_moyenne_pct": 6.042191223528746,
+        "kupiec": {
+          "exceptions": 7,
+          "expected": 4.5,
+          "rate": 0.015555555555555555,
+          "lr": 1.1997140288712274,
+          "p_value": 0.27337884219476827
+        },
+        "christoffersen": {
+          "n11_consecutive": 1,
+          "lr": 2.8914609674565366,
+          "p_value": 0.0890501401546715
+        },
+        "acerbi_szekely_z2": 0.7360825838565566,
+        "pinball_loss_x1e4": 7.669684507238368
+      },
+      "Ridge_MC_Normal": {
+        "var_moyenne_pct": 3.8654639463501956,
+        "es_moyenne_pct": 4.440638553678115,
+        "kupiec": {
+          "exceptions": 7,
+          "expected": 4.5,
+          "rate": 0.015555555555555555,
+          "lr": 1.1997140288712274,
+          "p_value": 0.27337884219476827
+        },
+        "christoffersen": {
+          "n11_consecutive": 1,
+          "lr": 2.8914609674565366,
+          "p_value": 0.0890501401546715
+        },
+        "acerbi_szekely_z2": 0.910425579512455,
+        "pinball_loss_x1e4": 6.645222396617269
+      },
+      "Ridge_MC_Student": {
+        "var_moyenne_pct": 4.21447179225197,
+        "es_moyenne_pct": 5.354569597547805,
+        "kupiec": {
+          "exceptions": 6,
+          "expected": 4.5,
+          "rate": 0.013333333333333334,
+          "lr": 0.45724105238974744,
+          "p_value": 0.4989162015390748
+        },
+        "christoffersen": {
+          "n11_consecutive": 1,
+          "lr": 3.5112171495394353,
+          "p_value": 0.06095465911150766
+        },
+        "acerbi_szekely_z2": 0.45626881261853214,
+        "pinball_loss_x1e4": 6.571132591281094
+      },
+      "SimHistorique_250j": {
+        "var_moyenne_pct": 4.4676554,
+        "es_moyenne_pct": 6.2555934074074075,
+        "kupiec": {
+          "exceptions": 8,
+          "expected": 4.5,
+          "rate": 0.017777777777777778,
+          "lr": 2.2333958059383576,
+          "p_value": 0.13505673013564878
+        },
+        "christoffersen": {
+          "n11_consecutive": 1,
+          "lr": 2.3774033432535395,
+          "p_value": 0.12310201532382026
+        },
+        "acerbi_szekely_z2": 1.1399545593938085,
+        "pinball_loss_x1e4": 8.246768955555556
+      },
+      "VolConstante_MC_Normal": {
+        "var_moyenne_pct": 4.022579056500975,
+        "es_moyenne_pct": 4.622034862806609,
+        "kupiec": {
+          "exceptions": 8,
+          "expected": 4.5,
+          "rate": 0.017777777777777778,
+          "lr": 2.2333958059383576,
+          "p_value": 0.13505673013564878
+        },
+        "christoffersen": {
+          "n11_consecutive": 1,
+          "lr": 2.3774033432535395,
+          "p_value": 0.12310201532382026
+        },
+        "acerbi_szekely_z2": 1.4155666909501536,
+        "pinball_loss_x1e4": 8.030111876310643
+      },
+      "VolConstante_MC_Student": {
+        "var_moyenne_pct": 4.624589390651557,
+        "es_moyenne_pct": 6.3816214016335016,
+        "kupiec": {
+          "exceptions": 7,
+          "expected": 4.5,
+          "rate": 0.015555555555555555,
+          "lr": 1.1997140288712274,
+          "p_value": 0.27337884219476827
+        },
+        "christoffersen": {
+          "n11_consecutive": 1,
+          "lr": 2.8914609674565366,
+          "p_value": 0.0890501401546715
+        },
+        "acerbi_szekely_z2": 0.6840517643171091,
+        "pinball_loss_x1e4": 7.820041161278956
+      }
+    }
+  },
+  "es_test_acerbi_szekely_monte_carlo": {
+    "Ridge_MC_Student_ES95": {
+      "z2_observe": -0.17969343877163635,
+      "p_value_unilaterale": 0.79,
+      "lecture": "p < 0,05 : ES significativement sous-estimée"
+    },
+    "Ridge_MC_Student_ES99": {
+      "z2_observe": 0.4415321649873196,
+      "p_value_unilaterale": 0.1825,
+      "lecture": "p < 0,05 : ES significativement sous-estimée"
+    },
+    "VolConstante_MC_Student_ES95": {
+      "z2_observe": 0.1266199545465614,
+      "p_value_unilaterale": 0.267,
+      "lecture": "p < 0,05 : ES significativement sous-estimée"
+    },
+    "VolConstante_MC_Student_ES99": {
+      "z2_observe": 0.6613212114499942,
+      "p_value_unilaterale": 0.1045,
+      "lecture": "p < 0,05 : ES significativement sous-estimée"
+    }
+  },
+  "trajectoires_10_seances": {
+    "date_depart": "2026-11-27",
+    "prix_depart": 358.540009,
+    "horizon_seances": 10,
+    "n_trajectoires": 20000,
+    "abs_return_predit_t+1_pct": 1.1018026450884562,
+    "sigma_t+1_pct": 1.4865958253287,
+    "phi_persistance": 0.7128225309637245,
+    "nu_student": 6.014302754249144,
+    "var99_10j_pct": 10.816026231807353,
+    "es99_10j_pct": 12.600284391312687,
+    "var95_10j_pct": 7.287911457523139,
+    "es95_10j_pct": 9.483929996378503,
+    "var99_1j_x_racine10_pct": 11.958245904761132,
+    "proba_baisse_10pct_sur_10j": 0.0159,
+    "percentiles_prix": {
+      "p1": [
+        345.63933406906864,
+        340.50990804362976,
+        336.3382075333593,
+        333.4788894002707,
+        330.67633130749965,
+        328.09863729079296,
+        325.7959320667059,
+        323.801552084903,
+        321.41063812507525,
+        319.7602275750356
+      ],
+      "p5": [
+        350.5321304250921,
+        347.1216433006606,
+        344.28848828212335,
+        342.2772184925595,
+        340.0921808710963,
+        338.3197286649838,
+        336.52233425593636,
+        334.9235475951254,
+        333.6371912359581,
+        332.4099306042845
+      ],
+      "p25": [
+        355.704867852324,
+        354.4584275393835,
+        353.4959943629682,
+        352.71597169417043,
+        352.0352662606233,
+        351.39320139514865,
+        350.6942726331463,
+        350.26812336213607,
+        350.0947774617743,
+        349.42449084346543
+      ],
+      "p50": [
+        358.8094015848552,
+        359.1717857640808,
+        359.3249038788736,
+        359.6718093755204,
+        359.8950692659916,
+        360.05574085600193,
+        360.5775497717452,
+        360.83413882196237,
+        361.00615631798155,
+        361.357104335995
+      ],
+      "p75": [
+        361.92553151576783,
+        363.85847091636117,
+        365.5404151712411,
+        366.83063897754755,
+        368.1385842926867,
+        369.27992133695255,
+        370.3247150043713,
+        371.48750165520323,
+        372.492035210641,
+        373.5873279212567
+      ],
+      "p95": [
+        367.2073125243791,
+        371.5066773874819,
+        375.0969116447838,
+        378.2081650638904,
+        381.0718249272445,
+        383.69077078705226,
+        386.1988558865453,
+        388.4147255385357,
+        390.9950714309199,
+        392.6613514999401
+      ],
+      "p99": [
+        372.1654450354163,
+        377.70366705608853,
+        382.78729718784393,
+        387.2572062246903,
+        391.6714142537433,
+        395.06865922616936,
+        398.48334774446056,
+        402.10901276516273,
+        405.2865347678335,
+        408.0621656288226
+      ]
+    }
+  },
+  "block_bootstrap": {
+    "walk_forward_450_seances": {
+      "Ridge_Exo_vs_MoyenneHistorique": [
+        {
+          "bloc": 5,
+          "type": "circulaire",
+          "n_bootstrap": 10000,
+          "n": 450,
+          "delta_perte_moyen": -3.281566565777958e-05,
+          "r2_oos_vs_baseline_pct": 16.80673916356597,
+          "ic95_r2_pct": [
+            -9.085706719360633,
+            32.294178226473065
+          ],
+          "p_value_unilaterale": 0.0848,
+          "p_value_bilaterale": 0.1696
+        },
+        {
+          "bloc": 10,
+          "type": "circulaire",
+          "n_bootstrap": 10000,
+          "n": 450,
+          "delta_perte_moyen": -3.281566565777958e-05,
+          "r2_oos_vs_baseline_pct": 16.80673916356597,
+          "ic95_r2_pct": [
+            -10.566834469743448,
+            32.86587792610539
+          ],
+          "p_value_unilaterale": 0.091,
+          "p_value_bilaterale": 0.182
+        },
+        {
+          "bloc": 21,
+          "type": "circulaire",
+          "n_bootstrap": 10000,
+          "n": 450,
+          "delta_perte_moyen": -3.281566565777958e-05,
+          "r2_oos_vs_baseline_pct": 16.80673916356597,
+          "ic95_r2_pct": [
+            -9.949092762292551,
+            32.32564987999464
+          ],
+          "p_value_unilaterale": 0.083,
+          "p_value_bilaterale": 0.166
+        },
+        {
+          "bloc": 5,
+          "type": "stationnaire",
+          "n_bootstrap": 10000,
+          "n": 450,
+          "delta_perte_moyen": -3.281566565777958e-05,
+          "r2_oos_vs_baseline_pct": 16.80673916356597,
+          "ic95_r2_pct": [
+            -10.56197477918327,
+            32.315469713809655
+          ],
+          "p_value_unilaterale": 0.0901,
+          "p_value_bilaterale": 0.1802
+        },
+        {
+          "bloc": 10,
+          "type": "stationnaire",
+          "n_bootstrap": 10000,
+          "n": 450,
+          "delta_perte_moyen": -3.281566565777958e-05,
+          "r2_oos_vs_baseline_pct": 16.80673916356597,
+          "ic95_r2_pct": [
+            -10.167138895899795,
+            32.41960351543828
+          ],
+          "p_value_unilaterale": 0.0903,
+          "p_value_bilaterale": 0.1806
+        },
+        {
+          "bloc": 21,
+          "type": "stationnaire",
+          "n_bootstrap": 10000,
+          "n": 450,
+          "delta_perte_moyen": -3.281566565777958e-05,
+          "r2_oos_vs_baseline_pct": 16.80673916356597,
+          "ic95_r2_pct": [
+            -9.201115656767431,
+            32.302439417669184
+          ],
+          "p_value_unilaterale": 0.0792,
+          "p_value_bilaterale": 0.1584
+        }
+      ],
+      "Ridge_Base_vs_MoyenneHistorique": [
+        {
+          "bloc": 5,
+          "type": "circulaire",
+          "n_bootstrap": 10000,
+          "n": 450,
+          "delta_perte_moyen": -2.6156888964610608e-05,
+          "r2_oos_vs_baseline_pct": 13.396406909525824,
+          "ic95_r2_pct": [
+            -10.287896034759084,
+            27.333914334106073
+          ],
+          "p_value_unilaterale": 0.1059,
+          "p_value_bilaterale": 0.2118
+        },
+        {
+          "bloc": 10,
+          "type": "circulaire",
+          "n_bootstrap": 10000,
+          "n": 450,
+          "delta_perte_moyen": -2.6156888964610608e-05,
+          "r2_oos_vs_baseline_pct": 13.396406909525824,
+          "ic95_r2_pct": [
+            -11.607577349450507,
+            28.177287093046445
+          ],
+          "p_value_unilaterale": 0.1118,
+          "p_value_bilaterale": 0.2236
+        },
+        {
+          "bloc": 21,
+          "type": "circulaire",
+          "n_bootstrap": 10000,
+          "n": 450,
+          "delta_perte_moyen": -2.6156888964610608e-05,
+          "r2_oos_vs_baseline_pct": 13.396406909525824,
+          "ic95_r2_pct": [
+            -10.872163982411367,
+            27.038771781877585
+          ],
+          "p_value_unilaterale": 0.0984,
+          "p_value_bilaterale": 0.1968
+        },
+        {
+          "bloc": 5,
+          "type": "stationnaire",
+          "n_bootstrap": 10000,
+          "n": 450,
+          "delta_perte_moyen": -2.6156888964610608e-05,
+          "r2_oos_vs_baseline_pct": 13.396406909525824,
+          "ic95_r2_pct": [
+            -11.249307540722468,
+            27.367366214107275
+          ],
+          "p_value_unilaterale": 0.1108,
+          "p_value_bilaterale": 0.2216
+        },
+        {
+          "bloc": 10,
+          "type": "stationnaire",
+          "n_bootstrap": 10000,
+          "n": 450,
+          "delta_perte_moyen": -2.6156888964610608e-05,
+          "r2_oos_vs_baseline_pct": 13.396406909525824,
+          "ic95_r2_pct": [
+            -10.954081643377615,
+            27.134291992204908
+          ],
+          "p_value_unilaterale": 0.1042,
+          "p_value_bilaterale": 0.2084
+        },
+        {
+          "bloc": 21,
+          "type": "stationnaire",
+          "n_bootstrap": 10000,
+          "n": 450,
+          "delta_perte_moyen": -2.6156888964610608e-05,
+          "r2_oos_vs_baseline_pct": 13.396406909525824,
+          "ic95_r2_pct": [
+            -9.324715111685283,
+            26.441094011085543
+          ],
+          "p_value_unilaterale": 0.0851,
+          "p_value_bilaterale": 0.1702
+        }
+      ],
+      "Ridge_Exo_vs_Ridge_Base": [
+        {
+          "bloc": 5,
+          "type": "circulaire",
+          "n_bootstrap": 10000,
+          "n": 450,
+          "delta_perte_moyen": -6.658776693168974e-06,
+          "r2_oos_vs_baseline_pct": 3.9378646224035965,
+          "ic95_r2_pct": [
+            -1.8472257507978114,
+            8.707535594046835
+          ],
+          "p_value_unilaterale": 0.085,
+          "p_value_bilaterale": 0.17
+        },
+        {
+          "bloc": 10,
+          "type": "circulaire",
+          "n_bootstrap": 10000,
+          "n": 450,
+          "delta_perte_moyen": -6.658776693168974e-06,
+          "r2_oos_vs_baseline_pct": 3.9378646224035965,
+          "ic95_r2_pct": [
+            -2.1714844639588127,
+            8.99693823842296
+          ],
+          "p_value_unilaterale": 0.0934,
+          "p_value_bilaterale": 0.1868
+        },
+        {
+          "bloc": 21,
+          "type": "circulaire",
+          "n_bootstrap": 10000,
+          "n": 450,
+          "delta_perte_moyen": -6.658776693168974e-06,
+          "r2_oos_vs_baseline_pct": 3.9378646224035965,
+          "ic95_r2_pct": [
+            -2.562855268668165,
+            9.296727609125716
+          ],
+          "p_value_unilaterale": 0.1037,
+          "p_value_bilaterale": 0.2074
+        },
+        {
+          "bloc": 5,
+          "type": "stationnaire",
+          "n_bootstrap": 10000,
+          "n": 450,
+          "delta_perte_moyen": -6.658776693168974e-06,
+          "r2_oos_vs_baseline_pct": 3.9378646224035965,
+          "ic95_r2_pct": [
+            -2.154200668841139,
+            8.860769682650297
+          ],
+          "p_value_unilaterale": 0.0893,
+          "p_value_bilaterale": 0.1786
+        },
+        {
+          "bloc": 10,
+          "type": "stationnaire",
+          "n_bootstrap": 10000,
+          "n": 450,
+          "delta_perte_moyen": -6.658776693168974e-06,
+          "r2_oos_vs_baseline_pct": 3.9378646224035965,
+          "ic95_r2_pct": [
+            -2.1718194411796268,
+            9.204514349722546
+          ],
+          "p_value_unilaterale": 0.095,
+          "p_value_bilaterale": 0.19
+        },
+        {
+          "bloc": 21,
+          "type": "stationnaire",
+          "n_bootstrap": 10000,
+          "n": 450,
+          "delta_perte_moyen": -6.658776693168974e-06,
+          "r2_oos_vs_baseline_pct": 3.9378646224035965,
+          "ic95_r2_pct": [
+            -2.5035440782101683,
+            9.505338227648396
+          ],
+          "p_value_unilaterale": 0.1074,
+          "p_value_bilaterale": 0.2148
+        }
+      ]
+    },
+    "concentration_du_gain": {
+      "part_du_gain_due_aux_6_meilleures_seances_pct": 81.43968681791877,
+      "seances": [
+        "2025-04-09",
+        "2026-07-31",
+        "2025-04-08",
+        "2025-04-10",
+        "2025-04-11",
+        "2025-04-04"
+      ],
+      "test_sans_les_3_seances_extremes": {
+        "bloc": 10,
+        "type": "circulaire",
+        "n_bootstrap": 10000,
+        "n": 447,
+        "delta_perte_moyen": -1.0870379501969212e-05,
+        "r2_oos_vs_baseline_pct": 7.718187583472839,
+        "ic95_r2_pct": [
+          -3.390384210336311,
+          16.079028512261967
+        ],
+        "p_value_unilaterale": 0.0736,
+        "p_value_bilaterale": 0.1472
+      }
+    },
+    "test_225_seances": {
+      "Ridge_Vol_vs_MoyenneHistorique": [
+        {
+          "bloc": 5,
+          "type": "circulaire",
+          "n_bootstrap": 10000,
+          "n": 225,
+          "delta_perte_moyen": -1.2144447395555554e-05,
+          "r2_oos_vs_baseline_pct": 9.669531092156499,
+          "ic95_r2_pct": [
+            -6.342642178916334,
+            20.983828645911778
+          ],
+          "p_value_unilaterale": 0.0976,
+          "p_value_bilaterale": 0.1952
+        },
+        {
+          "bloc": 10,
+          "type": "circulaire",
+          "n_bootstrap": 10000,
+          "n": 225,
+          "delta_perte_moyen": -1.2144447395555554e-05,
+          "r2_oos_vs_baseline_pct": 9.669531092156499,
+          "ic95_r2_pct": [
+            -6.427164688493606,
+            20.943543661660318
+          ],
+          "p_value_unilaterale": 0.0985,
+          "p_value_bilaterale": 0.197
+        },
+        {
+          "bloc": 21,
+          "type": "circulaire",
+          "n_bootstrap": 10000,
+          "n": 225,
+          "delta_perte_moyen": -1.2144447395555554e-05,
+          "r2_oos_vs_baseline_pct": 9.669531092156499,
+          "ic95_r2_pct": [
+            -5.732372449049424,
+            21.217656470807142
+          ],
+          "p_value_unilaterale": 0.0924,
+          "p_value_bilaterale": 0.1848
+        }
+      ],
+      "Ridge_Vol_vs_GARCH_1_1": [
+        {
+          "bloc": 5,
+          "type": "circulaire",
+          "n_bootstrap": 10000,
+          "n": 225,
+          "delta_perte_moyen": -1.6636984075555555e-05,
+          "r2_oos_vs_baseline_pct": 12.789068605452227,
+          "ic95_r2_pct": [
+            -2.162246534449623,
+            24.23362421530993
+          ],
+          "p_value_unilaterale": 0.0424,
+          "p_value_bilaterale": 0.0848
+        },
+        {
+          "bloc": 10,
+          "type": "circulaire",
+          "n_bootstrap": 10000,
+          "n": 225,
+          "delta_perte_moyen": -1.6636984075555555e-05,
+          "r2_oos_vs_baseline_pct": 12.789068605452227,
+          "ic95_r2_pct": [
+            -3.07373318368364,
+            24.378763954770083
+          ],
+          "p_value_unilaterale": 0.0531,
+          "p_value_bilaterale": 0.1062
+        },
+        {
+          "bloc": 21,
+          "type": "circulaire",
+          "n_bootstrap": 10000,
+          "n": 225,
+          "delta_perte_moyen": -1.6636984075555555e-05,
+          "r2_oos_vs_baseline_pct": 12.789068605452227,
+          "ic95_r2_pct": [
+            -4.340616593063003,
+            25.251949987029132
+          ],
+          "p_value_unilaterale": 0.0635,
+          "p_value_bilaterale": 0.127
+        }
+      ]
+    },
+    "var_perte_quantile_450_seances": {
+      "VaR95_Ridge_Student_vs_VolConstante_MC_Student": {
+        "bloc": 10,
+        "type": "circulaire",
+        "n_bootstrap": 10000,
+        "n": 450,
+        "delta_perte_moyen": -0.0002586764482867705,
+        "r2_oos_vs_baseline_pct": 11.711674283037743,
+        "ic95_r2_pct": [
+          -1.6997482598622902,
+          21.757743418308348
+        ],
+        "p_value_unilaterale": 0.039,
+        "p_value_bilaterale": 0.078
+      },
+      "VaR95_Ridge_Student_vs_SimHistorique_250j": {
+        "bloc": 10,
+        "type": "circulaire",
+        "n_bootstrap": 10000,
+        "n": 450,
+        "delta_perte_moyen": -0.00027879679058464814,
+        "r2_oos_vs_baseline_pct": 12.508681806640624,
+        "ic95_r2_pct": [
+          -0.49562239009555187,
+          23.130524369616303
+        ],
+        "p_value_unilaterale": 0.0298,
+        "p_value_bilaterale": 0.0596
+      },
+      "VaR95_Ridge_Student_vs_GARCH_t": {
+        "bloc": 10,
+        "type": "circulaire",
+        "n_bootstrap": 10000,
+        "n": 450,
+        "delta_perte_moyen": -0.00018273311749541804,
+        "r2_oos_vs_baseline_pct": 8.567906935058478,
+        "ic95_r2_pct": [
+          -0.27546686117262104,
+          15.727760031272272
+        ],
+        "p_value_unilaterale": 0.0279,
+        "p_value_bilaterale": 0.0558
+      },
+      "VaR99_Ridge_Student_vs_VolConstante_MC_Student": {
+        "bloc": 10,
+        "type": "circulaire",
+        "n_bootstrap": 10000,
+        "n": 450,
+        "delta_perte_moyen": -0.00012489085699978614,
+        "r2_oos_vs_baseline_pct": 15.97061376328618,
+        "ic95_r2_pct": [
+          -5.572083329321507,
+          32.114610746635
+        ],
+        "p_value_unilaterale": 0.0662,
+        "p_value_bilaterale": 0.1324
+      },
+      "VaR99_Ridge_Student_vs_SimHistorique_250j": {
+        "bloc": 10,
+        "type": "circulaire",
+        "n_bootstrap": 10000,
+        "n": 450,
+        "delta_perte_moyen": -0.00016756363642744614,
+        "r2_oos_vs_baseline_pct": 20.318701461202508,
+        "ic95_r2_pct": [
+          -5.157916650499694,
+          39.55264731180276
+        ],
+        "p_value_unilaterale": 0.0526,
+        "p_value_bilaterale": 0.1052
+      },
+      "VaR99_Ridge_Student_vs_GARCH_t": {
+        "bloc": 10,
+        "type": "circulaire",
+        "n_bootstrap": 10000,
+        "n": 450,
+        "delta_perte_moyen": -0.00010985519159572733,
+        "r2_oos_vs_baseline_pct": 14.323299933921666,
+        "ic95_r2_pct": [
+          -3.8495655789595773,
+          26.18409281236827
+        ],
+        "p_value_unilaterale": 0.0555,
+        "p_value_bilaterale": 0.111
+      }
+    }
+  },
+  "intervalles_prediction": {
+    "bootstrap_residus_walk_forward": {
+      "80pct": {
+        "couverture_observee_pct": 81.33333333333333,
+        "largeur_moyenne_pct": 2.4934167991484903
+      },
+      "90pct": {
+        "couverture_observee_pct": 90.22222222222223,
+        "largeur_moyenne_pct": 3.283597483191131
+      }
+    },
+    "prochaine_seance": {
+      "date_base": "2026-11-27",
+      "abs_return_attendu_pct": 1.1018026450884562,
+      "ic90_volatilite_attendue_pct": [
+        0.8719819432606283,
+        1.3877716137678664
+      ],
+      "intervalle_prediction_90_abs_return_pct": [
+        0.09024326431105344,
+        2.9905339255345877
+      ],
+      "n_bootstrap": 500
+    }
+  },
+  "stress_tests": {
+    "position_usd": 100000.0,
+    "scenarios": {
+      "Base (dernière séance)": {
+        "abs_return_predit_pct": 1.1018026450884562,
+        "var95_pct": 2.2730295069978204,
+        "var99_pct": 3.7042815454144478,
+        "es99_pct": 4.824440208257433,
+        "var99_usd": 3704.281545414448,
+        "es99_usd": 4824.4402082574325
+      },
+      "VIX installé à 40 (sans saut du jour)": {
+        "abs_return_predit_pct": 1.5229684002313515,
+        "var95_pct": 3.149483215742658,
+        "var99_pct": 5.225799244824161,
+        "es99_pct": 6.661706448558875,
+        "var99_usd": 5225.799244824161,
+        "es99_usd": 6661.706448558875
+      },
+      "VIX bondit à 40 dans la journée": {
+        "abs_return_predit_pct": 0.8948567925918391,
+        "var95_pct": 1.833725591209592,
+        "var99_pct": 3.0050823889960943,
+        "es99_pct": 3.898577198317738,
+        "var99_usd": 3005.0823889960943,
+        "es99_usd": 3898.5771983177383
+      },
+      "Résultats Apple publiés ce soir": {
+        "abs_return_predit_pct": 2.7315048252082503,
+        "var95_pct": 5.728893120666706,
+        "var99_pct": 9.46636623421527,
+        "es99_pct": 12.074553366231939,
+        "var99_usd": 9466.366234215271,
+        "es99_usd": 12074.553366231938
+      },
+      "Krach de marché (S&P −4 %, AAPL −6 %, VIX 45)": {
+        "abs_return_predit_pct": 3.5085641407130685,
+        "var95_pct": 7.423797253859966,
+        "var99_pct": 12.016633752090456,
+        "es99_pct": 15.465215514505726,
+        "var99_usd": 12016.633752090456,
+        "es99_usd": 15465.215514505726
+      },
+      "Krach + résultats ce soir": {
+        "abs_return_predit_pct": 5.138266320832862,
+        "var95_pct": 11.018600175635944,
+        "var99_pct": 17.827113845115658,
+        "es99_pct": 22.93480993304476,
+        "var99_usd": 17827.11384511566,
+        "es99_usd": 22934.809933044762
+      },
+      "Historique : 2025-04-08 (VIX 52)": {
+        "abs_return_predit_pct": 5.586106552984365,
+        "var95_pct": 11.89102661652328,
+        "var99_pct": 19.092362403534462,
+        "es99_pct": 24.585878121976624,
+        "var99_usd": 19092.362403534462,
+        "es99_usd": 24585.878121976624,
+        "rendement_reel_lendemain_pct": 15.3289
+      }
+    },
+    "note": "Pas de variable de taux d'intérêt dans le dataset : un choc de taux ne peut pas être simulé directement."
+  },
+  "figures": [
+    "docs/figures/mc_var_backtest.png",
+    "docs/figures/mc_trajectoires_prix.png"
+  ]
+}

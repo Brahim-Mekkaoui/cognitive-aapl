@@ -1,0 +1,23 @@
+# Environnements virtuels et caches Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Secrets et configuration locale (ne jamais commiter de mot de passe ni de clé)
+.env
+.env.local
+
+# Mémoire locale du Copilot (propre à chaque utilisateur)
+data/copilot_memory.json
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS et IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

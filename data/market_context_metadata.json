@@ -1,0 +1,59 @@
+{
+  "downloaded_at_utc": "2026-11-28T16:37:40.384941+00:00",
+  "source": "Yahoo Finance (Chart API v8 & yfinance earnings_dates)",
+  "assets": {
+    "SPY": {
+      "name": "SPDR S&P 500 ETF Trust",
+      "type": "BenchmarkIndex",
+      "sector": "Broad Market",
+      "market": "NYSE Arca",
+      "currency": "USD",
+      "rows": 1758,
+      "start_date": "2019-11-29",
+      "end_date": "2026-11-27"
+    },
+    "QQQ": {
+      "name": "Invesco QQQ Trust (NASDAQ-100)",
+      "type": "BenchmarkIndex",
+      "sector": "Technology/Growth",
+      "market": "NASDAQ",
+      "currency": "USD",
+      "rows": 1758,
+      "start_date": "2019-11-29",
+      "end_date": "2026-11-27"
+    },
+    "^VIX": {
+      "name": "CBOE Volatility Index",
+      "type": "VolatilityIndex",
+      "sector": "Macro",
+      "market": "CBOE",
+      "currency": "USD",
+      "rows": 1762,
+      "start_date": "2019-11-27",
+      "end_date": "2026-11-27"
+    },
+    "MSFT": {
+      "name": "Microsoft Corporation",
+      "type": "PeerCompany",
+      "sector": "Technology",
+      "market": "NASDAQ",
+      "currency": "USD",
+      "rows": 1758,
+      "start_date": "2019-11-29",
+      "end_date": "2026-11-27"
+    },
+    "NVDA": {
+      "name": "NVIDIA Corporation",
+      "type": "PeerCompany",
+      "sector": "Technology",
+      "market": "NASDAQ",
+      "currency": "USD",
+      "rows": 1758,
+      "start_date": "2019-11-29",
+      "end_date": "2026-11-27"
+    }
+  },
+  "earnings_rows": 99,
+  "context_csv_sha256": "bfe215cb38d0d07bbb49edcc438b0ad66f60179da4b32337e8a0cfafc887d3b8",
+  "earnings_csv_sha256": "3102fc6427b4c36d7570afdbcf73c0a68bbd4359e93eb4910d6d9c899e1529ec"
+}
