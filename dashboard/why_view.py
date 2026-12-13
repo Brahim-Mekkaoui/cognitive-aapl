@@ -79,6 +79,13 @@ def render_why_view(neo_driver, neo_db) -> None:
 
     try:
         e = agent.expliquer(date)
+    except ValueError as exc:
+        if not use_graph:
+            st.error(f"L'agent n'a pas pu expliquer le {date} : {exc}", title="Erreur de l'agent")
+            return
+        # Graphe incomplet (import partiel ou ancien) : mêmes faits lus dans les CSV.
+        st.warning(f"{exc} : les faits de cette séance sont lus dans les fichiers CSV.", icon=":material/sync_problem:")
+        e = _agent(None, neo_db, False).expliquer(date)
     except Exception as exc:  # message clair plutôt qu'une trace Python
         st.error(f"L'agent n'a pas pu expliquer le {date} : {exc}", title="Erreur de l'agent")
         return

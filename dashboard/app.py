@@ -18,6 +18,7 @@ from dashboard.copilot_view import render_copilot_view  # noqa: E402  (vue « Co
 from dashboard.why_view import render_why_view  # noqa: E402  (vue « Pourquoi ? »)
 from knowledge_graph.queries_service import (  # noqa: E402
     PREDEFINED_QUERIES,
+    count_company_sessions,
     fetch_graph_overview,
     run_cypher_query,
     try_connect_neo4j,
@@ -62,6 +63,14 @@ def load_predictions_data(path: Path) -> pd.DataFrame:
 @st.cache_resource
 def get_cached_neo4j_connection():
     return try_connect_neo4j()
+
+
+@st.cache_data(ttl=300)
+def get_graph_session_count(_driver, database: str) -> int:
+    try:
+        return count_company_sessions(_driver, database)
+    except Exception:
+        return 0
 
 
 def render_missing_artifact_error(label: str, path: Path, hint: str) -> None:
@@ -134,7 +143,13 @@ with st.sidebar:
         st.badge("OWL 2 + SHACL valides", icon=":material/verified:", color="green")
 
     neo_driver, neo_err, neo_db = get_cached_neo4j_connection()
-    if neo_driver is not None:
+    if neo_driver is not None and get_graph_session_count(neo_driver, neo_db) == 0:
+        # Base joignable mais pas encore peuplée : on reste sur les CSV pour éviter des vues vides.
+        st.badge("Neo4j connecté, graphe vide", icon=":material/hub:", color="orange")
+        neo_err = (f"La base « {neo_db} » est joignable mais ne contient aucune séance AAPL : "
+                   "lancez l'import du graphe vers cette base.")
+        neo_driver = None
+    elif neo_driver is not None:
         st.badge("Neo4j connecté", icon=":material/hub:", color="green")
     else:
         st.badge("Neo4j hors ligne", icon=":material/cloud_off:", color="gray")

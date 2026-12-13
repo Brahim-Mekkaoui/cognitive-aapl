@@ -204,6 +204,16 @@ def run_cypher_query(driver: Driver, database: str, cypher: str, params: dict | 
         return session.execute_read(lambda tx: tx.run(cypher, parameters=params or {}).data())
 
 
+def count_company_sessions(driver: Driver, database: str, ticker: str = "AAPL") -> int:
+    """Nombre de séances de l'entreprise dans le graphe (0 : base connectée mais pas encore peuplée)."""
+    rows = run_cypher_query(
+        driver, database,
+        "MATCH (:Company {ticker: $ticker})-[:HAS_SESSION]->(s:TradingSession) RETURN count(s) AS n",
+        {"ticker": ticker},
+    )
+    return int(rows[0]["n"]) if rows else 0
+
+
 def fetch_graph_overview(driver: Driver, database: str) -> dict[str, list[dict]]:
     """Retourne les statistiques de nœuds et de relations du graphe Neo4j."""
     nodes = run_cypher_query(
