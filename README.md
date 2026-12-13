@@ -229,3 +229,14 @@ L'application expose 6 vues interactives :
 4. **Graphe de connaissances** : validation OWL/SHACL, table de mapping OWL↔Neo4j, schéma multi-entités ECharts et exécution des 7 requêtes Cypher (`R1`–`R7`).
 5. **Pourquoi ? (agent explicatif)** : choix d'une chute détectée, explication rédigée avec son niveau de preuve (forte : événement sourcé ; moyenne : décomposition de marché ; faible ; insuffisante), part marché/Apple, faits collectés (avec la requête source), poids SHAP, règles déclenchées et téléchargement JSON de la trace. Fonctionne avec Neo4j ou en mode CSV.
 6. **Copilot (chat IA)** : conversation avec mémoire, puces de contexte, raisonnement étape par étape (outils appelés), tableau *Élément / Valeur / Source*, badge de vérification des chiffres et rapports téléchargeables. Configuration : ajoutez `GROQ_API_KEY` (clé gratuite sur https://console.groq.com/keys) dans `.env`. Voir `docs/Guide_Copilot.md`.
+
+### Déploiement en ligne (Streamlit Community Cloud)
+
+Le tableau de bord peut être publié gratuitement sur Streamlit Community Cloud, sans Neo4j : toutes les vues lisent les CSV et JSON du dépôt, seule l'exploration Cypher en direct reste indisponible.
+
+1. Sur https://share.streamlit.io, se connecter avec GitHub, puis **Create app** > **Deploy a public app from GitHub**.
+2. Choisir le dépôt, la branche `main` et le fichier principal `dashboard/app.py`.
+3. Dans **Advanced settings**, choisir **Python 3.13** (version qui a créé les modèles sauvegardés), puis coller les secrets en s'inspirant de `.streamlit/secrets.toml.example`.
+4. Cliquer sur **Deploy**.
+
+La clé Groq est lue dans `st.secrets` en ligne et dans `.env` en local. Tous les visiteurs partagent le même quota Groq : `COPILOT_MAX_QUESTIONS` limite le nombre de questions traitées par l'IA par visiteur, le Copilot bascule automatiquement sur un modèle de secours quand le quota du modèle principal est épuisé, puis répond en mode hors ligne (valeurs brutes des fichiers) avec un message explicite. `PUBLIC_DEMO = true` désactive la mémoire persistante, qui serait partagée entre visiteurs. `packages.txt` installe `libgomp1`, nécessaire à LightGBM.

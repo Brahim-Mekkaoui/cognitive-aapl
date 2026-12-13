@@ -14,6 +14,16 @@ from src.copilot.agent import CopilotAgent, CopilotAnswer
 from src.copilot.groq_client import DEFAULT_MODEL, FALLBACK_MODELS, GroqClient
 from src.copilot.memory import MemoryStore
 from src.copilot.reports import REPORT_TYPES, generer_rapport
+from src.copilot.settings import get_bool, get_int
+
+# Démo publique (Streamlit Community Cloud) : tous les visiteurs partagent la même clé Groq.
+# PUBLIC_DEMO=true désactive la mémoire persistante partagée ; COPILOT_MAX_QUESTIONS limite
+# le nombre de questions envoyées au LLM par visiteur (0 = illimité).
+
+
+def _demo_settings() -> tuple[bool, int]:
+    public_demo = get_bool("PUBLIC_DEMO", default=False)
+    return public_demo, get_int("COPILOT_MAX_QUESTIONS", default=10 if public_demo else 0)
 
 CONTEXT_CHIPS = [
     "Échantillon : test", "Échantillon : validation", "Modèle : Ridge_Vol", "Modèle : Random_Forest",
@@ -57,7 +67,13 @@ def _render_answer(ans: CopilotAnswer) -> None:
     v = ans.verification
     if ans.mode == "hors_ligne":
         st.badge("Mode hors ligne : valeurs brutes des fichiers", icon=":material/cloud_off:", color="gray")
-        if ans.erreur:
+        if ans.erreur and ("Quota" in ans.erreur or "Limite de débit" in ans.erreur):
+            st.warning(
+                "Le quota gratuit de l'API Groq est atteint pour le moment. La réponse ci-dessus vient "
+                "directement des fichiers du projet, sans LLM. Réessayez dans quelques minutes.",
+                icon=":material/hourglass_top:",
+            )
+        elif ans.erreur:
             st.caption(f"Raison : {ans.erreur}")
     elif v.ok:
         st.badge(f"{v.total} chiffre(s) cité(s), tous retrouvés dans les résultats des outils",
@@ -81,6 +97,7 @@ def render_copilot_view(neo_driver=None, neo_db: str | None = None) -> None:
         "aucun chiffre ne vient de la mémoire du modèle."
     )
 
+    public_demo, max_questions = _demo_settings()
     chat_col, side_col = st.columns([3, 1], gap="large")
 
     with side_col:
@@ -88,13 +105,20 @@ def render_copilot_view(neo_driver=None, neo_db: str | None = None) -> None:
             st.markdown("**Paramètres**")
             models = [DEFAULT_MODEL, *FALLBACK_MODELS]
             model = st.selectbox("Modèle Groq", models, key="copilot_model")
-            use_memory = st.toggle("Mémoire persistante", value=True, key="copilot_memory",
-                                   help="Mémorise les réponses vérifiées dans data/copilot_memory.json")
+            if public_demo:
+                use_memory = False  # fichier partagé entre visiteurs : désactivé en démo publique
+            else:
+                use_memory = st.toggle("Mémoire persistante", value=True, key="copilot_memory",
+                                       help="Mémorise les réponses vérifiées dans data/copilot_memory.json")
             agent = _agent(neo_driver, neo_db, model, use_memory)
             if agent.client.configured:
                 st.badge("Groq configuré", icon=":material/check_circle:", color="green")
             else:
                 st.badge("Clé GROQ_API_KEY absente : mode hors ligne", icon=":material/key_off:", color="orange")
+            if max_questions:
+                left = max(0, max_questions - st.session_state.get("copilot_llm_count", 0))
+                st.badge(f"{left} question(s) IA restante(s) sur {max_questions}", icon=":material/token:",
+                         color="blue" if left else "orange")
             st.badge("Neo4j connecté" if neo_driver is not None else "Neo4j hors ligne (CSV)",
                      icon=":material/hub:", color="green" if neo_driver is not None else "gray")
             if st.button("Nouvelle conversation", icon=":material/restart_alt:", use_container_width=True):
@@ -157,8 +181,24 @@ def render_copilot_view(neo_driver=None, neo_db: str | None = None) -> None:
             with conversation, st.chat_message("assistant"):
                 with st.status("Analyse en cours…", expanded=True) as status:
                     agent.client.on_wait = lambda s: status.write(f"Quota gratuit Groq atteint : attente de {s:.0f} s…")
-                    ans = agent.ask(question, contexte=list(contexte or []),
-                                    on_step=lambda step: status.write(f"Outil `{step.outil}` · {step.arguments}"))
+                    agent.client.on_fallback = lambda old, new: status.write(
+                        f"Quota de {old} épuisé : bascule sur le modèle de secours {new}.")
+                    on_step = lambda step: status.write(f"Outil `{step.outil}` · {step.arguments}")  # noqa: E731
+                    used = st.session_state.get("copilot_llm_count", 0)
+                    limit_reached = bool(max_questions) and used >= max_questions
+                    if limit_reached:
+                        ans = agent.ask_offline(question, raison="Limite de questions IA atteinte pour cette session")
+                    else:
+                        ans = agent.ask(question, contexte=list(contexte or []), on_step=on_step)
+                        if agent.client.configured:
+                            st.session_state.copilot_llm_count = used + 1
                     status.update(label="Analyse terminée", state="complete", expanded=False)
+                if limit_reached:
+                    st.info(
+                        f"Cette démo publique limite chaque visiteur à {max_questions} questions traitées par l'IA, "
+                        "car tous les visiteurs partagent le même quota gratuit Groq. La réponse ci-dessous est "
+                        "produite sans LLM, directement à partir des fichiers du projet.",
+                        icon=":material/block:",
+                    )
                 _render_answer(ans)
             messages.append(("assistant", ans))

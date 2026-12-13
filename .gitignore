@@ -9,6 +9,7 @@ __pycache__/
 # Secrets et configuration locale (ne jamais commiter de mot de passe ni de clé)
 .env
 .env.local
+.streamlit/secrets.toml
 
 # Mémoire locale du Copilot (propre à chaque utilisateur)
 data/copilot_memory.json
