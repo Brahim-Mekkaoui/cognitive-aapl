@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 from dataclasses import dataclass
 from pathlib import Path
 
 import pandas as pd
-from dotenv import load_dotenv
+from dotenv import dotenv_values, load_dotenv
 from neo4j import Driver, GraphDatabase
 
+from src.copilot.settings import get_setting
 from src.data_acquisition import DEFAULT_COMPANY_NAME, DEFAULT_MARKET, DEFAULT_SECTOR, DEFAULT_TICKER
 
 CORE_MODEL_EXPORT_ORDER = [
@@ -28,7 +30,11 @@ CORE_MODEL_EXPORT_ORDER = [
 
 @dataclass(frozen=True)
 class Neo4jConfig:
-    """Configuration de connexion lue exclusivement depuis les variables d'environnement."""
+    """Configuration de connexion lue dans les secrets Streamlit (en ligne) ou le fichier .env (en local).
+
+    Accepte aussi les noms du fichier d'identifiants téléchargé depuis Neo4j Aura (NEO4J_USERNAME).
+    Si NEO4J_DATABASE est vide, la base par défaut du serveur est utilisée (voir resolve_database).
+    """
 
     uri: str
     user: str
@@ -38,14 +44,15 @@ class Neo4jConfig:
     @classmethod
     def from_env(cls) -> "Neo4jConfig":
         load_dotenv()
-        uri = os.getenv("NEO4J_URI", "bolt://localhost:7687")
-        user = os.getenv("NEO4J_USER", "neo4j")
-        password = os.getenv("NEO4J_PASSWORD", "")
-        database = os.getenv("NEO4J_DATABASE", "neo4j")
+        uri = get_setting("NEO4J_URI", "bolt://localhost:7687")
+        user = get_setting("NEO4J_USER") or get_setting("NEO4J_USERNAME", "neo4j")
+        password = get_setting("NEO4J_PASSWORD")
+        database = get_setting("NEO4J_DATABASE")
         if not password:
             raise EnvironmentError(
                 "NEO4J_PASSWORD est manquant. Définissez vos variables dans un fichier .env "
-                "(voir .env.example) sans jamais inscrire de mot de passe en clair dans le code."
+                "(voir .env.example) ou dans les secrets Streamlit, sans jamais inscrire de mot de passe "
+                "en clair dans le code."
             )
         return cls(uri=uri, user=user, password=password, database=database)
 
@@ -68,6 +75,28 @@ def get_driver(config: Neo4jConfig) -> Driver:
     driver = GraphDatabase.driver(config.uri, auth=(config.user, config.password))
     driver.verify_connectivity()
     return driver
+
+
+def resolve_database(driver: Driver, database: str | None) -> str:
+    """Nom de la base à utiliser : celui configuré, sinon la base par défaut du serveur.
+
+    Sur Neo4j Aura, la base ne s'appelle pas toujours « neo4j » (parfois l'identifiant de l'instance).
+    """
+    if database:
+        return database
+    try:
+        with driver.session() as session:
+            record = session.run("CALL db.info() YIELD name RETURN name").single()
+            return record["name"] if record else "neo4j"
+    except Exception:  # serveur ancien ou droits restreints
+        return "neo4j"
+
+
+def open_neo4j() -> tuple[Driver, str]:
+    """Connexion vérifiée et nom de la base, à partir de la configuration."""
+    config = Neo4jConfig.from_env()
+    driver = get_driver(config)
+    return driver, resolve_database(driver, config.database)
 
 
 def _chunked(records: list[dict], size: int = 500):
@@ -197,7 +226,6 @@ def import_knowledge_graph(
     market_name: str = DEFAULT_MARKET,
 ) -> dict[str, int]:
     """Peuple Neo4j de manière transactionnelle, reproductible et idempotente (contraintes + MERGE)."""
-    config = Neo4jConfig.from_env()
     df_sessions = pd.read_csv(prepared_csv).sort_values("Date").reset_index(drop=True)
     df_preds = pd.read_csv(predictions_csv)
     summary = json.loads(summary_json.read_text(encoding="utf-8"))
@@ -211,9 +239,9 @@ def import_knowledge_graph(
     model_records = build_model_records(summary, df_preds)
     pred_records = build_prediction_records(df_preds, ticker=ticker)
 
-    driver = get_driver(config)
+    driver, database = open_neo4j()
     try:
-        with driver.session(database=config.database) as session:
+        with driver.session(database=database) as session:
             # 1. Contraintes d'unicité (DDL hors transaction d'écriture de données)
             for stmt in CONSTRAINTS_CYPHER:
                 session.run(stmt)
@@ -435,15 +463,30 @@ def import_explainer_layer() -> dict[str, int]:
     """
     from src.explainer.graph_writer import enrichir_graphe
 
-    config = Neo4jConfig.from_env()
-    driver = get_driver(config)
+    driver, database = open_neo4j()
     try:
-        return enrichir_graphe(driver, config.database)
+        return enrichir_graphe(driver, database)
     finally:
         driver.close()
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(
+        description="Peuple Neo4j (local ou Aura) avec le graphe du projet. Import idempotent : relançable sans doublon.")
+    parser.add_argument("--env-file", type=Path, default=None,
+                        help="Fichier d'identifiants (par exemple celui téléchargé depuis Neo4j Aura). "
+                             "Par défaut : le fichier .env du projet.")
+    cli = parser.parse_args()
+    if cli.env_file is not None:
+        if not cli.env_file.exists():
+            parser.error(f"Fichier introuvable : {cli.env_file}")
+        values = {k: (v or "").strip() for k, v in dotenv_values(cli.env_file).items()}
+        # Le fichier prime sur le .env local, y compris pour les clés absentes (valeur vide = défaut).
+        os.environ["NEO4J_URI"] = values.get("NEO4J_URI", "")
+        os.environ["NEO4J_USER"] = values.get("NEO4J_USER") or values.get("NEO4J_USERNAME", "neo4j")
+        os.environ["NEO4J_PASSWORD"] = values.get("NEO4J_PASSWORD", "")
+        os.environ["NEO4J_DATABASE"] = values.get("NEO4J_DATABASE", "")
+        print(f"Identifiants lus dans {cli.env_file} : {os.getenv('NEO4J_URI')}")
     summary_counts = import_knowledge_graph()
     print("Importation transactionnelle Neo4j terminée :", summary_counts)
     print("Couche agent explicatif :", import_explainer_layer())

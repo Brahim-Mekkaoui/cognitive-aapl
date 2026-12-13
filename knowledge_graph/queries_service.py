@@ -3,13 +3,34 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
 from neo4j import Driver
-from neo4j.exceptions import Neo4jError, ServiceUnavailable
+from neo4j.exceptions import DriverError, Neo4jError, ServiceUnavailable
 
-from knowledge_graph.import_graph import Neo4jConfig, get_driver
+from knowledge_graph.import_graph import open_neo4j
+
+# Le tableau de bord est public : seules des requêtes en lecture sont autorisées.
+_WRITE_CLAUSES = re.compile(
+    r"\b(CREATE|MERGE|DELETE|DETACH|SET|REMOVE|DROP|LOAD\s+CSV|FOREACH|ALTER|GRANT|DENY|REVOKE)\b"
+    r"|\bCALL\s+(dbms|db\.create|apoc\.(create|merge|refactor|periodic|load|cypher\.run(?!Read)))",
+    re.IGNORECASE,
+)
+
+
+class ReadOnlyQueryError(ValueError):
+    pass
+
+
+def ensure_read_only(cypher: str) -> None:
+    """Refuse toute requête qui pourrait modifier le graphe (garde-fou en plus de la transaction en lecture)."""
+    sans_chaines = re.sub(r"'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"", "''", cypher)
+    sans_commentaires = re.sub(r"//[^\n]*", "", sans_chaines)
+    match = _WRITE_CLAUSES.search(sans_commentaires)
+    if match:
+        raise ReadOnlyQueryError(f"Requête refusée : clause d'écriture « {match.group(0)} » interdite (graphe en lecture seule).")
 
 
 def _load_volatility_q90(default: float = 0.0229) -> float:
@@ -166,17 +187,21 @@ LIMIT 30
 def try_connect_neo4j() -> tuple[Driver | None, str | None, str]:
     """Tente de se connecter à Neo4j via .env ; retourne (driver, error_msg, database)."""
     try:
-        config = Neo4jConfig.from_env()
-        driver = get_driver(config)
-        return driver, None, config.database
-    except (EnvironmentError, ServiceUnavailable, Neo4jError, OSError) as exc:
+        driver, database = open_neo4j()
+        return driver, None, database
+    except (EnvironmentError, ServiceUnavailable, Neo4jError, DriverError, OSError, ValueError) as exc:
         return None, str(exc), "neo4j"
 
 
 def run_cypher_query(driver: Driver, database: str, cypher: str, params: dict | None = None) -> list[dict]:
-    """Exécute une requête Cypher paramétrée en lecture et retourne la liste de dictionnaires."""
+    """Exécute une requête Cypher paramétrée, dans une transaction en lecture seule.
+
+    Une requête d'écriture est refusée deux fois : par le contrôle des clauses, puis par Neo4j,
+    qui rejette toute écriture dans une transaction ouverte en lecture.
+    """
+    ensure_read_only(cypher)
     with driver.session(database=database) as session:
-        return session.run(cypher, parameters=params or {}).data()
+        return session.execute_read(lambda tx: tx.run(cypher, parameters=params or {}).data())
 
 
 def fetch_graph_overview(driver: Driver, database: str) -> dict[str, list[dict]]:

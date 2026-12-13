@@ -813,11 +813,13 @@ elif selected_view == VIEWS[3]:
 
     if neo_driver is None:
         st.warning(
-            "L'instance Neo4j locale n'est pas connectée actuellement.\n\n"
+            "L'instance Neo4j n'est pas connectée actuellement.\n\n"
             "Pour activer l'interrogation Cypher en direct :\n"
-            "1. Copiez `.env.example` vers `.env` et renseignez votre mot de passe.\n"
-            "2. Démarrez Neo4j via `docker compose up -d neo4j` (ou Neo4j Community).\n"
-            "3. Peuplez le graphe avec `python -m knowledge_graph.import_graph`.\n\n"
+            "1. En local : copiez `.env.example` vers `.env` et démarrez Neo4j via `docker compose up -d neo4j`. "
+            "En ligne : créez une instance Neo4j AuraDB Free et ajoutez `NEO4J_URI`, `NEO4J_USERNAME` et "
+            "`NEO4J_PASSWORD` dans les secrets Streamlit.\n"
+            "2. Peuplez le graphe avec `python -m knowledge_graph.import_graph` "
+            "(ou `--env-file` suivi du fichier d'identifiants Aura).\n\n"
             f"Détail technique : `{neo_err}`",
             title="Mode hors ligne Neo4j",
             icon=":material/cloud_off:",

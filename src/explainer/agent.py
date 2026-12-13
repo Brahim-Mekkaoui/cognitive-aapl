@@ -191,10 +191,9 @@ class AgentExplicatif:
 def _connexion_neo4j():
     """Essaie de se connecter à Neo4j (.env) ; renvoie (driver, database) ou (None, None)."""
     try:
-        from knowledge_graph.import_graph import Neo4jConfig, get_driver
+        from knowledge_graph.import_graph import open_neo4j
 
-        cfg = Neo4jConfig.from_env()
-        return get_driver(cfg), cfg.database
+        return open_neo4j()
     except Exception:
         return None, None
 

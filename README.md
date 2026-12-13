@@ -240,3 +240,11 @@ Le tableau de bord peut être publié gratuitement sur Streamlit Community Cloud
 4. Cliquer sur **Deploy**.
 
 La clé Groq est lue dans `st.secrets` en ligne et dans `.env` en local. Tous les visiteurs partagent le même quota Groq : `COPILOT_MAX_QUESTIONS` limite le nombre de questions traitées par l'IA par visiteur, le Copilot bascule automatiquement sur un modèle de secours quand le quota du modèle principal est épuisé, puis répond en mode hors ligne (valeurs brutes des fichiers) avec un message explicite. `PUBLIC_DEMO = true` désactive la mémoire persistante, qui serait partagée entre visiteurs. `packages.txt` installe `libgomp1`, nécessaire à LightGBM.
+
+#### Neo4j en ligne (Neo4j AuraDB Free)
+
+1. Créer une instance **AuraDB Free** sur https://console.neo4j.io et télécharger le fichier d'identifiants proposé à la création (il contient `NEO4J_URI`, `NEO4J_USERNAME` et `NEO4J_PASSWORD`).
+2. Charger le graphe une fois depuis un poste où le projet est installé : `python -m knowledge_graph.import_graph --env-file chemin/vers/Neo4j-xxxx.txt`. L'import est idempotent : il peut être relancé sans créer de doublon.
+3. Ajouter ces trois valeurs dans les secrets de l'application Streamlit, puis redémarrer l'application (**Reboot app**).
+
+Le site étant public, toutes les requêtes Cypher du tableau de bord passent par une transaction en lecture seule, et toute clause d'écriture (`CREATE`, `MERGE`, `SET`, `DELETE`…) est refusée avant d'être envoyée. Une instance AuraDB Free inactive est mise en pause après quelques jours : il suffit alors de la relancer depuis la console Aura.

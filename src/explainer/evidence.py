@@ -194,8 +194,8 @@ def collecter_neo4j(date: str, driver, database: str, d: DonneesLocales | None =
 
     def run(nom: str, cypher: str) -> list[dict]:
         ev.requetes.append({"nom": nom, "cypher": cypher, "parametres": params})
-        with driver.session(database=database) as session:
-            return session.run(cypher, parameters=params).data()
+        with driver.session(database=database) as session:  # lecture seule : le site est public
+            return session.execute_read(lambda tx: tx.run(cypher, parameters=params).data())
 
     rows = run("Q_SEANCE", Q_SEANCE)
     if not rows:

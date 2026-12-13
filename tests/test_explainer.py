@@ -119,10 +119,9 @@ def test_toutes_les_chutes_expliquees(agent):
 
 def _driver_ou_skip():
     try:
-        from knowledge_graph.import_graph import Neo4jConfig, get_driver
+        from knowledge_graph.import_graph import open_neo4j
 
-        cfg = Neo4jConfig.from_env()
-        return get_driver(cfg), cfg.database
+        return open_neo4j()
     except Exception:
         pytest.skip("Neo4j non disponible : test de cohérence graphe/CSV ignoré")
 

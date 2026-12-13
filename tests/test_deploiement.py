@@ -79,3 +79,66 @@ def test_limite_de_questions_par_visiteur_en_demo_publique(monkeypatch):
     at.chat_input(key="copilot_input").set_value("La VaR 95 % est-elle bien calibrée ?").run()
     assert not at.exception
     assert any("limite chaque visiteur à 1 questions" in i.value for i in at.info)
+
+
+# --------------------------------------------------------------------------- Neo4j en ligne (Aura)
+import pytest  # noqa: E402
+
+from knowledge_graph.queries_service import (  # noqa: E402
+    PREDEFINED_QUERIES,
+    ReadOnlyQueryError,
+    ensure_read_only,
+    run_cypher_query,
+)
+
+
+@pytest.mark.parametrize("cypher", [
+    "MATCH (n) DETACH DELETE n",
+    "CREATE (:Hack)",
+    "MATCH (c:Company) SET c.name = 'x'",
+    "merge (n:X {id: 1})",
+    "LOAD CSV FROM 'http://x' AS row RETURN row",
+    "CALL dbms.security.createUser('a', 'b')",
+    "CALL apoc.create.node(['X'], {})",
+])
+def test_requetes_d_ecriture_refusees(cypher):
+    with pytest.raises(ReadOnlyQueryError):
+        ensure_read_only(cypher)
+
+
+def test_requetes_de_lecture_acceptees():
+    for q in PREDEFINED_QUERIES:
+        ensure_read_only(q.cypher)
+    ensure_read_only("MATCH (e:MarketEvent) WHERE e.label = 'CREATE event' RETURN e // pas de SET ici")
+
+
+def test_neo4j_lu_depuis_les_secrets_streamlit(monkeypatch):
+    for var in ("NEO4J_URI", "NEO4J_USER", "NEO4J_USERNAME", "NEO4J_PASSWORD", "NEO4J_DATABASE"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setattr("knowledge_graph.import_graph.load_dotenv", lambda *a, **k: None)
+    monkeypatch.setattr("src.copilot.settings._load_dotenv", lambda: None)
+    fake = {"NEO4J_URI": "neo4j+s://abcd1234.databases.neo4j.io", "NEO4J_USERNAME": "abcd1234",
+            "NEO4J_PASSWORD": "secret"}
+    monkeypatch.setattr("src.copilot.settings._from_streamlit_secrets", fake.get)
+    from knowledge_graph.import_graph import Neo4jConfig
+
+    cfg = Neo4jConfig.from_env()
+    assert (cfg.uri, cfg.user, cfg.password, cfg.database) == (fake["NEO4J_URI"], "abcd1234", "secret", "")
+
+
+def test_transaction_en_lecture_bloque_l_ecriture_sur_neo4j():
+    from neo4j.exceptions import Neo4jError
+
+    from knowledge_graph.import_graph import open_neo4j
+
+    try:
+        driver, db = open_neo4j()
+    except Exception:
+        pytest.skip("Neo4j non disponible")
+    try:
+        assert run_cypher_query(driver, db, "MATCH (c:Company) RETURN count(c) AS n")[0]["n"] >= 1
+        # Même si le contrôle des clauses était contourné, Neo4j refuse l'écriture en lecture seule.
+        with driver.session(database=db) as session, pytest.raises(Neo4jError):
+            session.execute_read(lambda tx: tx.run("CREATE (:IntrusionTest) RETURN 1").consume())
+    finally:
+        driver.close()
