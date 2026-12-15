@@ -1,51 +1,24 @@
 # Système cognitif d'analyse boursière : Apple (`AAPL`)
 
+> **In short (EN).** Six years of Apple daily prices plus market context (S&P 500, Nasdaq-100, VIX, MSFT, NVDA). The question: what can actually be predicted one day ahead? Answer: the next-day return cannot (no model beats the historical mean, Diebold-Mariano p = 0.79), while its size (volatility) is partly predictable (Ridge, test R² = +9.4 %, not significant at 5 %). Results are stored in an OWL ontology and a Neo4j graph, shown in a 6-view Streamlit dashboard, and a rule-based agent explains each large drop with dated, sourced events.
+
 Projet de cours sur l'action Apple. On récupère six ans de cours (Yahoo Finance) avec le contexte de marché (S&P 500, Nasdaq-100, VIX, Microsoft, NVIDIA), on calcule les indicateurs, puis on teste ce qui est prévisible : le rendement du lendemain ne l'est pas, son amplitude l'est en partie. Les résultats sont rangés dans une ontologie OWL et un graphe Neo4j, consultables dans un tableau de bord Streamlit, et un agent à base de règles explique les fortes baisses en citant ses sources.
 
-## Outils et technologies
+## Résultats clés
 
-<div align="center">
+Découpage chronologique : entraînement 2020-12 → 2025-02 (1 049 séances), validation 2025-02 → 2026-01 (225), test 2026-01 → 2026-11 (225). Chiffres tirés de `models/modeling_summary.json`.
 
-**Langage & environnement**
+| Question | Meilleur modèle | Référence | Verdict |
+|---|---|---|---|
+| Rendement du lendemain | Random Forest, RMSE validation 0,02047 | Moyenne historique, 0,02052 | Pas de gain significatif (Diebold-Mariano p = 0,79) : on garde la moyenne historique |
+| Volatilité du lendemain, \|rendement\| | Ridge, R² test +9,4 % | Moyenne, R² ≈ 0 | Une partie est prévisible, mais l'écart n'est pas significatif à 5 % (p = 0,18) |
+| Stratégie long/short sur Ridge | Sharpe −0,73 | Achat-conservation AAPL, Sharpe 1,49 | Le signal ne paie pas une fois en position |
 
-![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Jupyter](https://img.shields.io/badge/Jupyter-nbconvert_%E2%89%A57.0-F37626?style=for-the-badge&logo=jupyter&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![pytest](https://img.shields.io/badge/pytest-tests-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
+Ce qu'il faut retenir : sur une action très suivie comme Apple, le rendement quotidien se comporte comme du bruit (efficience faible), alors que l'amplitude des mouvements garde une mémoire exploitable. Le projet le montre avec des tests statistiques plutôt qu'avec un seul score.
 
-**Données & calcul**
+![Tableau de bord Streamlit](docs/captures/streamlit/streamlit_vue3.png)
 
-![pandas](https://img.shields.io/badge/pandas-3.0.5-150458?style=for-the-badge&logo=pandas&logoColor=white)
-![NumPy](https://img.shields.io/badge/NumPy-2.5.3-013243?style=for-the-badge&logo=numpy&logoColor=white)
-![SciPy](https://img.shields.io/badge/SciPy-1.18.1-8CAAE6?style=for-the-badge&logo=scipy&logoColor=white)
-![yfinance](https://img.shields.io/badge/yfinance-1.8.0-6001D2?style=for-the-badge&logo=yahoo&logoColor=white)
-
-**Modélisation & XAI**
-
-![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9.1-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
-![LightGBM](https://img.shields.io/badge/LightGBM-4.7.0-2E7D32?style=for-the-badge)
-![statsmodels](https://img.shields.io/badge/statsmodels-0.15.0-4051B5?style=for-the-badge)
-![arch (GARCH)](https://img.shields.io/badge/arch_%28GARCH%29-9.0.0-6A1B9A?style=for-the-badge)
-![SHAP](https://img.shields.io/badge/SHAP-0.54.1-FF0D57?style=for-the-badge)
-
-**Web sémantique & graphe**
-
-![OWL 2 / Protégé](https://img.shields.io/badge/OWL_2_%2F_Prot%C3%A9g%C3%A9-5.6.4-8E44AD?style=for-the-badge&logo=w3c&logoColor=white)
-![rdflib](https://img.shields.io/badge/rdflib-7.6.0-005A9C?style=for-the-badge&logo=w3c&logoColor=white)
-![pySHACL](https://img.shields.io/badge/pySHACL-0.40.2-005A9C?style=for-the-badge&logo=w3c&logoColor=white)
-![Neo4j](https://img.shields.io/badge/Neo4j-5.26-4581C3?style=for-the-badge&logo=neo4j&logoColor=white)
-![neo4j driver](https://img.shields.io/badge/neo4j_driver-6.4.1-018BFF?style=for-the-badge&logo=neo4j&logoColor=white)
-
-**Visualisation & interface**
-
-![Streamlit](https://img.shields.io/badge/Streamlit-1.68.0-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
-![Matplotlib](https://img.shields.io/badge/Matplotlib-3.11.2-11557C?style=for-the-badge)
-![seaborn](https://img.shields.io/badge/seaborn-0.13.2-4C72B0?style=for-the-badge)
-![Altair](https://img.shields.io/badge/Altair-6.4.0-1F77B4?style=for-the-badge)
-
-</div>
-
-> Versions **figées** dans `requirements.txt` (celles qui ont créé les modèles sauvegardés, voir `models/model_artifacts_metadata.json`) ; Neo4j 5.26 provient de `docker-compose.yml`, Python 3.13 du `Dockerfile`.
+**Stack :** Python 3.13, pandas, scikit-learn, LightGBM, statsmodels, arch (GARCH), SHAP, rdflib, pySHACL, Neo4j, Streamlit, Docker, pytest (82 tests). Versions figées dans `requirements.txt`.
 
 ### Fonctionnalités principales
 
@@ -126,7 +99,6 @@ projet-ml/
 │   ├── Guide_Copilot.md               # Copilot IA : lancement, outils, garde-fous, évaluation
 │   ├── Monte_Carlo.md                 # Méthodes de Monte Carlo : VaR/ES, block bootstrap, stress tests
 │   └── figures/ et captures/          # Figures du rapport, captures Neo4j et Streamlit
-├── livrables/                         # Rapport final (docx, pdf) et présentation (pptx, pdf)
 ├── docker-compose.yml                 # Stack reproductible Neo4j 5.26 + Streamlit
 ├── Dockerfile                         # Image applicative Python 3.13 (même version que les modèles)
 ├── .env.example                       # Modèle de configuration Neo4j (sans secret)
