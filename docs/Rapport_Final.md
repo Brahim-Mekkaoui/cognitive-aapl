@@ -90,7 +90,7 @@ Les rendements oscillent autour de zéro (moyenne +0,09 % par jour) mais avec de
 | Volatility_20 | écart-type des 20 derniers rendements | Niveau de risque récent |
 | High_Low_Range | (High − Low) / Close | Amplitude de la séance |
 
-Tous les indicateurs n'utilisent que des informations disponibles à la clôture du jour (aucune fuite du futur, vérifiée par un test). 17 variables supplémentaires (ratios stationnaires, retards, volatilité Garman-Klass, volume relatif) et 5 variables de contexte (niveau et variation du VIX, rendement du S&P 500, jours avant les résultats) servent aux modèles : 23 variables au total.
+Tous les indicateurs n'utilisent que des informations disponibles à la clôture du jour (aucune fuite du futur, vérifiée par un test). 14 variables supplémentaires (ratios stationnaires, retards, volatilité Garman-Klass, volume relatif) et 5 variables de contexte (niveau et variation du VIX, rendement du S&P 500, jours avant les résultats), soit 19 indicateurs ajoutés, servent aux modèles avec 4 des 6 indicateurs imposés : 23 variables au total.
 
 # 5. Méthodologie de modélisation prédictive
 
